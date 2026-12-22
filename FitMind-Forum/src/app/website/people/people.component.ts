@@ -1,3 +1,4 @@
+import { toImageSrc } from '../../Shared/image-src';
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, ActivatedRoute, Router } from '@angular/router';
@@ -80,7 +81,7 @@ export class PeopleComponent implements OnInit {
               next: (pic: any) => {
                 if (pic && typeof pic === 'string' && pic.length > 50) {
                   const m = memberMap.get(t.id);
-                  if (m) m.avatarUrl = pic.startsWith('data:') ? pic : `data:image/jpeg;base64,${pic}`;
+                  if (m) m.avatarUrl = toImageSrc(pic);
                 }
               },
               error: () => {}
@@ -110,7 +111,7 @@ export class PeopleComponent implements OnInit {
             if (p.userId && p.userName) {
               let avatar = 'img/avatar/default.png';
               if (p.userImage && p.userImage !== 'null' && p.userImage.trim().length > 20) {
-                avatar = p.userImage.startsWith('data:') ? p.userImage : 'data:image/jpeg;base64,' + p.userImage;
+                avatar = toImageSrc(p.userImage);
               }
 
               const role = p.categoryName ? `${p.categoryName} Enthusiast` : 'Fitness Enthusiast';

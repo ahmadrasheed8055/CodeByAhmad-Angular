@@ -15,29 +15,30 @@
 
 <!-- Chat Popup Window -->
 <div class="chatbot-window" [class.show]="isOpen" [class.expanded]="isExpanded">
-  <!-- Header -->
+  <!-- Modern Header -->
   <div class="chat-header">
-    <div class="d-flex align-items-center">
-      <div class="bot-avatar-wrap me-2">
-        <div class="bot-avatar">
-          <i class="bi bi-robot text-white"></i>
-        </div>
-        <span class="status-indicator"></span>
+    <div class="d-flex align-items-center gap-2">
+      <div class="bot-header-avatar">
+        <i class="bi bi-robot"></i>
+        <span class="online-indicator"></span>
       </div>
       <div>
-        <h6 class="mb-0 fw-bold chat-title">FitJoin Custom AI Model</h6>
-        <small class="chat-subtitle"><i class="bi bi-lightning-charge-fill me-1"></i>Always Active</small>
+        <h6 class="mb-0 fw-bold chat-title">FitMind AI Assistant</h6>
+        <div class="d-flex align-items-center gap-1">
+          <span class="status-pulse-dot"></span>
+          <small class="chat-subtitle">Fitness Intelligence & Coaching</small>
+        </div>
       </div>
     </div>
     
     <div class="chat-header-actions d-flex align-items-center gap-1">
-      <button class="header-btn" (click)="toggleInfoNotice()" title="Chat Privacy Info">
+      <button class="header-action-btn" (click)="toggleInfoNotice()" title="Chat Privacy Info">
         <i class="bi bi-info-circle"></i>
       </button>
-      <button class="header-btn" (click)="toggleExpand()" [title]="isExpanded ? 'Minimize Window' : 'Expand Window'">
+      <button class="header-action-btn" (click)="toggleExpand()" [title]="isExpanded ? 'Restore Size' : 'Expand Full Window'">
         <i class="bi" [ngClass]="isExpanded ? 'bi-arrows-angle-contract' : 'bi-arrows-angle-expand'"></i>
       </button>
-      <button class="header-btn" (click)="closeChat()" title="Close">
+      <button class="header-action-btn" (click)="closeChat()" title="Close Chat">
         <i class="bi bi-x-lg"></i>
       </button>
     </div>
@@ -45,54 +46,149 @@
 
   <!-- Messages Body -->
   <div class="chat-body" #scrollContainer>
-    <!-- Compact Privacy Info Notice Banner -->
-    <div class="chat-info-alert d-flex align-items-center justify-content-between p-2 rounded mb-2" *ngIf="showInfoNotice">
+    <!-- Privacy Info Notice Banner -->
+    <div class="chat-info-alert d-flex align-items-center justify-content-between p-2 rounded-3 mb-2" *ngIf="showInfoNotice">
       <div class="d-flex align-items-center gap-2">
-        <i class="bi bi-info-circle-fill text-info fs-6 flex-shrink-0"></i>
-        <span class="small-text text-light"><strong>Note:</strong> Chat temporary hai. Page refresh par clear ho jayegi kyun ke db mein save nahi hoti.</span>
+        <i class="bi bi-shield-check text-info fs-6 flex-shrink-0"></i>
+        <span class="small-text text-light"><strong>Privacy Note:</strong> Chat history is stored locally for this active session only.</span>
       </div>
       <button type="button" class="btn-close btn-close-white btn-sm ms-2" (click)="toggleInfoNotice()"></button>
     </div>
 
     <div class="messages-list">
       <div *ngFor="let msg of messages" 
-           class="chat-bubble-wrap" 
-           [class.user-bubble]="msg.sender === 'user'" 
-           [class.bot-bubble]="msg.sender === 'bot'">
+           class="chat-message-row" 
+           [class.user-row]="msg.sender === 'user'" 
+           [class.bot-row]="msg.sender === 'bot'">
         
-        <div class="chat-bubble" [class.alert-border]="msg.isSafetyAlert">
-          <img *ngIf="msg.imagePreview" [src]="msg.imagePreview" class="chat-img-thumb mb-2" alt="Attachment" />
-          <div [innerHTML]="msg.text | markdown"></div>
-        </div>
+        <!-- BOT MESSAGE -->
+        <ng-container *ngIf="msg.sender === 'bot'">
+          <div class="bot-msg-layout d-flex align-items-start gap-2">
+            <!-- Bot Avatar -->
+            <div class="bot-avatar-icon flex-shrink-0" title="FitMind AI">
+              <i class="bi bi-robot"></i>
+            </div>
 
-        <!-- AI Intent & Safety Metadata Tag -->
-        <div class="ai-meta-tag d-flex align-items-center gap-1 mt-1" *ngIf="msg.sender === 'bot' && msg.intentDisplayName && !msg.isError">
-          <span class="ai-intent-badge" [class.safety-badge]="msg.isSafetyAlert">
-            <i class="bi bi-cpu-fill me-1"></i>
-            <strong class="me-1">AI Intent:</strong> {{ msg.intentDisplayName }}
-            <span class="confidence-pill ms-1" *ngIf="msg.confidenceScore">{{ (msg.confidenceScore * 100) | number:'1.0-0' }}%</span>
-          </span>
-        </div>
+            <!-- Bot Message Bubble & Actions -->
+            <div class="bot-bubble-column">
+              <div class="bot-bubble" [class.alert-border]="msg.isSafetyAlert" [class.error-bubble]="msg.isError">
+                <img *ngIf="msg.imagePreview" [src]="msg.imagePreview" class="chat-img-thumb mb-2" alt="Attachment" />
+                <div class="bubble-markdown-content" [innerHTML]="msg.text | markdown"></div>
 
-        <span class="msg-time">{{ msg.timestamp | date:'shortTime' }}</span>
+                <!-- Structured Recommended Trainers & Guiders Card -->
+                <div class="trainer-recs-block mt-3 pt-2 border-top" *ngIf="msg.recommendedTrainers && msg.recommendedTrainers.length > 0">
+                  <div class="trainer-recs-title d-flex align-items-center gap-2 mb-2">
+                    <i class="bi bi-award-fill text-success"></i>
+                    <span>RECOMMENDED COACHES & GUIDERS</span>
+                  </div>
+                  
+                  <div class="trainer-cards-wrapper d-flex flex-column gap-2">
+                    <div *ngFor="let trainer of msg.recommendedTrainers" 
+                         class="trainer-item-card d-flex align-items-center justify-content-between p-2 rounded-3">
+                      <!-- Coach Avatar & Info -->
+                      <div class="d-flex align-items-center gap-2 overflow-hidden me-2">
+                        <img [src]="getAvatar(trainer.username, trainer.id)" 
+                             class="coach-avatar-thumb rounded-circle flex-shrink-0" 
+                             [alt]="trainer.username" />
+                        <div class="coach-text-meta overflow-hidden">
+                          <strong class="coach-name d-block text-truncate">{{ trainer.username }}</strong>
+                          <span class="coach-role-meta d-block text-truncate">
+                            {{ trainer.specialization || 'Fitness Coach' }} <ng-container *ngIf="trainer.yearsOfExperience">• {{ trainer.yearsOfExperience }}y exp</ng-container>
+                          </span>
+                        </div>
+                      </div>
+
+                      <!-- Coach Action Buttons -->
+                      <div class="coach-btn-group d-flex align-items-center gap-1 flex-shrink-0">
+                        <a [routerLink]="['/profile-view']" 
+                           [queryParams]="{userId: trainer.id}" 
+                           class="btn-coach-action btn-coach-profile" 
+                           title="View Full Profile">
+                          <i class="bi bi-person-fill me-1"></i>Profile
+                        </a>
+                        <a *ngIf="trainer.whatsAppUrl" 
+                           [href]="trainer.whatsAppUrl" 
+                           target="_blank" 
+                           rel="noopener noreferrer" 
+                           class="btn-coach-action btn-coach-whatsapp" 
+                           title="Chat Directly on WhatsApp">
+                          <i class="bi bi-whatsapp me-1"></i>WhatsApp
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Action Bar: Copy, Share, AI Intent, Timestamp -->
+              <div class="bot-msg-meta d-flex align-items-center justify-content-between mt-1 px-1">
+                <!-- Copy & Share Icons -->
+                <div class="d-flex align-items-center gap-1">
+                  <button type="button" 
+                          class="msg-action-btn" 
+                          (click)="copyMessage(msg)" 
+                          [title]="copiedMessageId === msg.id ? 'Copied to clipboard!' : 'Copy response'">
+                    <i class="bi" [ngClass]="copiedMessageId === msg.id ? 'bi-check2 text-success' : 'bi-clipboard'"></i>
+                    <span class="action-btn-text" *ngIf="copiedMessageId === msg.id">Copied</span>
+                  </button>
+
+                  <button type="button" 
+                          class="msg-action-btn" 
+                          (click)="shareMessage(msg)" 
+                          [title]="sharedMessageId === msg.id ? 'Copied to share!' : 'Share advice'">
+                    <i class="bi" [ngClass]="sharedMessageId === msg.id ? 'bi-check2 text-success' : 'bi-share'"></i>
+                    <span class="action-btn-text" *ngIf="sharedMessageId === msg.id">Shared</span>
+                  </button>
+
+                  <span class="msg-time-stamp ms-1">{{ msg.timestamp | date:'shortTime' }}</span>
+                </div>
+
+                <!-- AI Intent Badge -->
+                <div class="ai-intent-pill" *ngIf="msg.intentDisplayName && !msg.isError" [class.safety-pill]="msg.isSafetyAlert">
+                  <i class="bi bi-cpu-fill me-1"></i>
+                  <span>{{ msg.intentDisplayName }}</span>
+                  <span class="confidence-tag ms-1" *ngIf="msg.confidenceScore">{{ (msg.confidenceScore * 100) | number:'1.0-0' }}%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+
+        <!-- USER MESSAGE -->
+        <ng-container *ngIf="msg.sender === 'user'">
+          <div class="user-msg-layout d-flex flex-column align-items-end">
+            <div class="user-bubble">
+              <img *ngIf="msg.imagePreview" [src]="msg.imagePreview" class="chat-img-thumb mb-2" alt="Attachment" />
+              <div class="user-msg-text">{{ msg.text }}</div>
+            </div>
+            <span class="msg-time-stamp mt-1 pe-1">{{ msg.timestamp | date:'shortTime' }}</span>
+          </div>
+        </ng-container>
+
       </div>
 
-      <!-- Typing Indicator -->
-      <div class="chat-bubble-wrap bot-bubble" *ngIf="isTyping">
-        <div class="chat-bubble typing-bubble">
-          <span class="typing-dot"></span>
-          <span class="typing-dot"></span>
-          <span class="typing-dot"></span>
+      <!-- Typing Shimmer Indicator -->
+      <div class="chat-message-row bot-row" *ngIf="isTyping">
+        <div class="bot-msg-layout d-flex align-items-start gap-2">
+          <div class="bot-avatar-icon flex-shrink-0" title="FitMind AI">
+            <i class="bi bi-robot"></i>
+          </div>
+          <div class="bot-bubble typing-bubble d-flex align-items-center gap-1">
+            <span class="wave-dot"></span>
+            <span class="wave-dot"></span>
+            <span class="wave-dot"></span>
+            <span class="typing-text ms-2">FitMind AI is thinking...</span>
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- Quick Prompts Chips -->
-    <div class="quick-prompts-wrap mt-3" *ngIf="messages.length <= 2">
-      <small class="text-muted d-block mb-2 font-weight-semibold">Suggested Questions:</small>
-      <div class="d-flex flex-wrap gap-1">
+    <!-- Suggested Quick Prompts (visible on fresh chat) -->
+    <div class="quick-prompts-section mt-auto pt-3" *ngIf="messages.length <= 2">
+      <span class="quick-prompts-label d-block mb-2"><i class="bi bi-lightning-charge me-1"></i>Suggested Questions:</span>
+      <div class="d-flex flex-wrap gap-2">
         <button *ngFor="let prompt of quickPrompts" 
-                class="prompt-chip" 
+                class="quick-prompt-btn" 
                 (click)="sendQuickPrompt(prompt)">
           {{ prompt }}
         </button>
@@ -100,46 +196,50 @@
     </div>
   </div>
 
-  <!-- Footer Input -->
+  <!-- Modern Footer Input Area -->
   <div class="chat-footer">
     <!-- Selected File Preview Badge -->
-    <div class="file-preview-badge d-flex align-items-center justify-content-between mb-2 p-2 rounded" *ngIf="selectedFile">
+    <div class="file-preview-banner d-flex align-items-center justify-content-between mb-2 p-2 rounded-3" *ngIf="selectedFile">
       <div class="d-flex align-items-center gap-2 overflow-hidden me-2">
-        <img *ngIf="selectedFile.previewUrl" [src]="selectedFile.previewUrl" class="thumb-mini" />
+        <img *ngIf="selectedFile.previewUrl" [src]="selectedFile.previewUrl" class="thumb-mini rounded" />
         <i *ngIf="!selectedFile.previewUrl" class="bi bi-file-earmark-text text-success fs-5"></i>
-        <small class="text-truncate text-light">{{ selectedFile.fileName }}</small>
+        <small class="text-truncate file-name-text">{{ selectedFile.fileName }}</small>
       </div>
-      <button type="button" class="btn-close btn-close-white btn-sm" (click)="removeSelectedFile()"></button>
+      <button type="button" class="btn-close-file" (click)="removeSelectedFile()">
+        <i class="bi bi-x"></i>
+      </button>
     </div>
 
-    <form (submit)="sendMessage(); $event.preventDefault()" class="d-flex align-items-center gap-2">
+    <!-- ChatGPT-Style Input Container -->
+    <form (submit)="sendMessage(); $event.preventDefault()" class="chat-input-bar d-flex align-items-center">
       <!-- Hidden File Input -->
       <input type="file" #fileInput (change)="onFileSelected($event)" accept="image/*,.pdf" class="d-none">
 
       <!-- Attachment Button (Locked for guests) -->
-      <div class="position-relative" 
-           [title]="isLoggedIn ? 'Attach image or PDF document' : 'Log in to share files & images with bot'">
-        <button type="button" 
-                class="attachment-btn" 
-                [class.disabled-guest]="!isLoggedIn"
-                [disabled]="!isLoggedIn"
-                (click)="isLoggedIn && fileInput.click()">
-          <i class="bi bi-paperclip"></i>
-          <i class="bi bi-lock-fill guest-lock-icon" *ngIf="!isLoggedIn"></i>
-        </button>
-      </div>
+      <button type="button" 
+              class="bar-attach-btn" 
+              [class.locked-guest]="!isLoggedIn"
+              [disabled]="!isLoggedIn"
+              (click)="isLoggedIn && fileInput.click()"
+              [title]="isLoggedIn ? 'Attach image or PDF document' : 'Log in to share files & images with AI'">
+        <i class="bi bi-paperclip"></i>
+        <i class="bi bi-lock-fill guest-lock-badge" *ngIf="!isLoggedIn"></i>
+      </button>
 
+      <!-- Input Text Field -->
       <input type="text" 
-             class="form-control chat-input" 
+             class="bar-text-input" 
              [placeholder]="placeholderText" 
              [(ngModel)]="userMessage" 
              name="userMessage"
              autocomplete="off">
-             
+
+      <!-- Modern Send Button -->
       <button type="submit" 
-              class="send-btn" 
-              [disabled]="(!userMessage.trim() && !selectedFile) || isTyping">
-        <i class="bi bi-send-fill"></i>
+              class="bar-send-btn" 
+              [disabled]="(!userMessage.trim() && !selectedFile) || isTyping"
+              title="Send Message">
+        <i class="bi bi-arrow-up-short"></i>
       </button>
     </form>
   </div>

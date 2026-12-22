@@ -334,7 +334,8 @@ export class MasterService {
   GET_ALL_POSTS = 'Post/getAllPosts';
 
   getAllPosts(userId: any = null, skipLoader: boolean = false): Observable<GetAllPostsDTO[]> {
-    const url = `${this.API_URL}${this.GET_ALL_POSTS}?userId=${userId}`;
+    const query = userId ? `?userId=${userId}` : '';
+    const url = `${this.API_URL}${this.GET_ALL_POSTS}${query}`;
     const options = skipLoader ? { headers: { 'x-skip-loader': 'true' } } : {};
     return this.http.get<GetAllPostsDTO[]>(url, options);
   }

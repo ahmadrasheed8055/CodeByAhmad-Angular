@@ -1,15 +1,17 @@
 import { Component, ElementRef, ViewChild, AfterViewChecked, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterModule } from '@angular/router';
 import { Subscription } from 'rxjs';
-import { ChatbotService, ChatMessage } from '../../Shared/chatbot.service';
+import { ChatbotService, ChatMessage, RecommendedTrainer } from '../../Shared/chatbot.service';
 import { MarkdownPipe } from '../../Shared/markdown.pipe';
 import { AuthService } from '../../Shared/auth.service';
+import { getTrainerAvatar } from '../../Shared/trainer-avatars';
 
 @Component({
   selector: 'app-chatbot-widget',
   standalone: true,
-  imports: [CommonModule, FormsModule, MarkdownPipe],
+  imports: [CommonModule, FormsModule, MarkdownPipe, RouterModule],
   templateUrl: './chatbot-widget.component.html',
   styleUrl: './chatbot-widget.component.css'
 })
@@ -20,6 +22,8 @@ export class ChatbotWidgetComponent implements OnInit, OnDestroy, AfterViewCheck
   userMessage: string = '';
   hasUnread: boolean = true;
   showInfoNotice: boolean = false;
+  copiedMessageId: string | null = null;
+  sharedMessageId: string | null = null;
   private shouldScrollToBottom: boolean = false;
   private chatSub?: Subscription;
   
@@ -178,7 +182,8 @@ export class ChatbotWidgetComponent implements OnInit, OnDestroy, AfterViewCheck
           intentDisplayName: res.intentDisplayName,
           confidenceScore: res.confidenceScore,
           isSafetyAlert: res.isSafetyAlert,
-          safetyWarning: res.safetyWarning
+          safetyWarning: res.safetyWarning,
+          recommendedTrainers: res.recommendedTrainers
         });
         this.shouldScrollToBottom = true;
       },
@@ -204,6 +209,41 @@ export class ChatbotWidgetComponent implements OnInit, OnDestroy, AfterViewCheck
         this.shouldScrollToBottom = true;
       }
     });
+  }
+
+  getAvatar(username?: string, id?: number): string {
+    return getTrainerAvatar(username, id);
+  }
+
+  copyMessage(msg: ChatMessage) {
+    if (!msg.text) return;
+    navigator.clipboard.writeText(msg.text).then(() => {
+      this.copiedMessageId = msg.id;
+      setTimeout(() => {
+        if (this.copiedMessageId === msg.id) {
+          this.copiedMessageId = null;
+        }
+      }, 2000);
+    }).catch(() => {});
+  }
+
+  shareMessage(msg: ChatMessage) {
+    if (!msg.text) return;
+    if (navigator.share) {
+      navigator.share({
+        title: 'FitMind AI Advice',
+        text: msg.text
+      }).catch(() => {});
+    } else {
+      navigator.clipboard.writeText(msg.text).then(() => {
+        this.sharedMessageId = msg.id;
+        setTimeout(() => {
+          if (this.sharedMessageId === msg.id) {
+            this.sharedMessageId = null;
+          }
+        }, 2000);
+      }).catch(() => {});
+    }
   }
 
   private scrollToBottom(): void {

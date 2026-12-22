@@ -1,3 +1,4 @@
+import { ImageSrcPipe } from '../../Shared/image-src';
 /* CodeByAhmad - FitMind Forum Standard Professional Module */
 
 import { Component, inject, OnInit, PLATFORM_ID } from '@angular/core';
@@ -18,7 +19,7 @@ import { ListItemSkeletonComponent } from '../../Shared/skeleton';
 
 @Component({
   selector: 'app-navbar',
-  imports: [
+  imports: [ImageSrcPipe, 
     CommonModule,
     RouterModule,
     FormsModule,

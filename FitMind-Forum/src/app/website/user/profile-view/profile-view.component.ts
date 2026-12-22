@@ -1,3 +1,4 @@
+import { ImageSrcPipe, toImageSrc } from '../../../Shared/image-src';
 import {
   Component,
   inject,
@@ -34,7 +35,7 @@ import { getTrainerAvatar } from '../../../Shared/trainer-avatars';
 @Component({
   selector: 'app-profile-view',
   standalone: true,
-  imports: [DatePipe, CommonModule, ReactiveFormsModule, CommentsComponent, RouterModule, PollCardComponent, ProfileSkeletonComponent, PostCardSkeletonComponent, ReportModalComponent],
+  imports: [ImageSrcPipe, DatePipe, CommonModule, ReactiveFormsModule, CommentsComponent, RouterModule, PollCardComponent, ProfileSkeletonComponent, PostCardSkeletonComponent, ReportModalComponent],
   templateUrl: './profile-view.component.html',
   styleUrl: './profile-view.component.css',
 })
@@ -241,7 +242,7 @@ export class ProfileViewComponent {
     }
     this.subscriptions.add(
       this.route.paramMap.subscribe(params => {
-        const idParam = params.get('id');
+        const idParam = params.get('id') || this.route.snapshot.queryParamMap.get('userId');
         if (idParam) {
           this.profileUserId = +idParam;
         } else {
@@ -280,7 +281,7 @@ export class ProfileViewComponent {
               error: () => {}
             });
             this.masterService.getBackgroundPicture(this.profileUserId).subscribe({
-              next: (bg: any) => { this.userPhotos = { ...this.userPhotos, backgroundPhoto: bg ? `data:image/jpeg;base64,${bg}` : '' }; },
+              next: (bg: any) => { this.userPhotos = { ...this.userPhotos, backgroundPhoto: toImageSrc(bg) }; },
               error: () => {}
             });
             this.loadPostsForTab(this.activeTab);
@@ -541,11 +542,7 @@ export class ProfileViewComponent {
   }
   selectedPostImage: string | null = null;
   openFullImageModal(image: string | null = null) {
-    if (image && !image.startsWith('data:image')) {
-      this.selectedPostImage = 'data:image/jpeg;base64,' + image;
-    } else {
-      this.selectedPostImage = image;
-    }
+    this.selectedPostImage = toImageSrc(image) || null;
   }
 
   closeFullImageModal() {
@@ -581,7 +578,7 @@ export class ProfileViewComponent {
       image: new FormControl(post.postImageUrl),
     });
     if (post.postImageUrl) {
-      this.previewUrl = `data:image/jpeg;base64,${post.postImageUrl}`;
+      this.previewUrl = toImageSrc(post.postImageUrl);
     }
 
     // console.log(this.updatePostForm.value);

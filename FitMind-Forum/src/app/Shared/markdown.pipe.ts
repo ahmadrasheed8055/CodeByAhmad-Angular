@@ -28,12 +28,21 @@ export class MarkdownPipe implements PipeTransform {
     html = html.replace(/^\* (.*$)/gim, '<li class="ml-3">$1</li>');
     html = html.replace(/^- (.*$)/gim, '<li class="ml-3">$1</li>');
 
+    // Convert links: [text](url)
+    html = html.replace(/\[(.*?)\]\((https?:\/\/[^\s\)]+)\)/gi, (match, text, url) => {
+      if (url.includes('wa.me') || url.includes('whatsapp.com')) {
+        return `<a href="${url}" target="_blank" rel="noopener noreferrer" class="chat-inline-wa-link"><i class="bi bi-whatsapp"></i> ${text}</a>`;
+      }
+      return `<a href="${url}" target="_blank" rel="noopener noreferrer" class="chat-inline-link">${text} <i class="bi bi-box-arrow-up-right"></i></a>`;
+    });
+
     // Wrap multiple <li> into <ul>
-    html = html.replace(/(<li.*?>.*?<\/li>(\s*<li.*?>.*?<\/li>)*)/gim, '<ul class="mb-2 pl-3" style="padding-left: 20px;">$1</ul>');
+    html = html.replace(/(<li.*?>.*?<\/li>(\s*<li.*?>.*?<\/li>)*)/gim, '<ul class="chat-md-list">$1</ul>');
 
     // Convert newlines to breaks, ignoring those right after HTML block tags to avoid double spacing
-    html = html.replace(/\n(?!<ul|<li|<\/ul|<\/li|<hr|<strong)/g, '<br>');
+    html = html.replace(/\n(?!<ul|<li|<\/ul|<\/li|<hr|<strong|<div|<p)/g, '<br>');
 
     return html;
   }
 }
+

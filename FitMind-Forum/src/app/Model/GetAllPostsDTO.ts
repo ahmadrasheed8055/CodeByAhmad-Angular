@@ -13,6 +13,7 @@ export interface GetAllPostsDTO {
   categoryId: number;
   categoryName?: string;
   postImage?: string;
+  commentCount?: number;
   createdAt: Date;
   viewCount: number;
   likeCount?: number;

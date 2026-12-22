@@ -23,8 +23,8 @@
               Email is required.
             </span>
             <span class="text-danger small mx-1 mt-1 d-block"
-              *ngIf="formData.controls['email'].errors?.['pattern'] && formData.controls['email'].touched">
-              Only &#64;gmail.com emails are accepted.
+              *ngIf="formData.controls['email'].errors?.['email'] && formData.controls['email'].touched">
+              Enter a valid email address.
             </span>
           </div>
 

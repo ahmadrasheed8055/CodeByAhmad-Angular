@@ -371,7 +371,7 @@
         <!-- Left: Avatar + Author Info + Subtext with Visibility Icon -->
         <div class="d-flex align-items-center gap-3 flex-grow-1 overflow-hidden">
           <a [routerLink]="['/profile', postsData.userId]" class="flex-shrink-0">
-            <img [src]="postsData.userImage ? 'data:image/jpeg;base64,' + postsData.userImage : '/img/avatar/default.png'"
+            <img loading="lazy" [src]="(postsData.userImage | imgSrc) || '/img/avatar/default.png'"
                  alt="Author Avatar" 
                  class="post-author-avatar rounded-circle shadow-sm" />
           </a>
@@ -456,7 +456,7 @@
              style="cursor: pointer;"
              data-bs-toggle="modal" 
              data-bs-target="#showFullImageModal">
-          <img [src]="'data:image/jpeg;base64,' + postsData.postImage" 
+          <img loading="lazy" [src]="postsData.postImage | imgSrc" 
                alt="Post Media" 
                class="w-100 post-media-img object-fit-cover">
         </div>
@@ -525,7 +525,7 @@
 
           <!-- Comments Count -->
           <a href="javascript:void(0)" (click)="toggleComments(postsData.postId)" class="text-muted text-decoration-none">
-            {{ commentCounts[postsData.postId] || 0 }} comments
+            {{ commentCounts[postsData.postId] ?? postsData.commentCount ?? 0 }} comments
           </a>
 
           <!-- Save / Bookmark -->
@@ -558,7 +558,7 @@
   <div class="modal-dialog modal-dialog-centered modal-xl p-2">
     <div class="modal-content post-image-modal-content border-0">
       <div class="modal-body p-2 d-flex justify-content-center align-items-center">
-        <img [src]="'data:image/jpeg;base64,' + selectedPostImage" alt="Post full image" class="post-modal-img rounded-3">
+        <img [src]="selectedPostImage | imgSrc" alt="Post full image" class="post-modal-img rounded-3">
       </div>
     </div>
   </div>

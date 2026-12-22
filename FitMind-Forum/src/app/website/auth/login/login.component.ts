@@ -59,7 +59,7 @@ export class LoginComponent implements OnInit {
     this.formData = new FormGroup({
       email: new FormControl('', [
         Validators.required,
-        Validators.pattern(/^[a-zA-Z0-9._%+-]+@gmail\.com$/),
+        Validators.email,
       ]),
       password: new FormControl('', [Validators.required]),
     });

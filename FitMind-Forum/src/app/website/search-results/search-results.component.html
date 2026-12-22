@@ -62,7 +62,7 @@
               <div class="card-body d-flex align-items-center">
                 <div class="avatar avatar-story me-3">
                   <a [routerLink]="['/profile-view']" [queryParams]="{userId: user.id}">
-                    <img class="avatar-img rounded-circle" [src]="user.profilePhoto ? 'data:image/jpeg;base64,' + user.profilePhoto : 'img/avatar/default.png'" alt="">
+                    <img class="avatar-img rounded-circle" loading="lazy" [src]="(user.profilePhoto | imgSrc) || 'img/avatar/default.png'" alt="">
                   </a>
                 </div>
                 <div>
@@ -79,7 +79,7 @@
             <div class="card mb-3" *ngFor="let post of searchResults.posts!.items" style="cursor: pointer;" (click)="router.navigate(['/profile-view'], {queryParams: {postId: post.postId}})">
               <div class="card-body d-flex">
                 <div *ngIf="post.postImage" class="me-3" style="width: 80px; height: 80px;">
-                   <img [src]="'data:image/jpeg;base64,' + post.postImage" class="rounded w-100 h-100 object-fit-cover" alt="Post image">
+                   <img loading="lazy" [src]="post.postImage | imgSrc" class="rounded w-100 h-100 object-fit-cover" alt="Post image">
                 </div>
                 <div>
                   <h6 class="card-title mb-1"><a [routerLink]="['/profile-view']" [queryParams]="{postId: post.postId}">{{ post.title }}</a></h6>

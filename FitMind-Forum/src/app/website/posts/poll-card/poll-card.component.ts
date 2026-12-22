@@ -1,3 +1,4 @@
+import { ImageSrcPipe } from '../../../Shared/image-src';
 import { Component, Input, Output, EventEmitter, OnInit, ViewChild, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -13,7 +14,7 @@ import { ReportService } from '../../../Shared/report.service';
 @Component({
   selector: 'app-poll-card',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, ReportModalComponent],
+  imports: [ImageSrcPipe, CommonModule, FormsModule, RouterModule, ReportModalComponent],
   templateUrl: './poll-card.component.html',
   styleUrl: './poll-card.component.css'
 })

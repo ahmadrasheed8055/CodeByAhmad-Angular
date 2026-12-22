@@ -1,3 +1,4 @@
+import { ImageSrcPipe } from '../../Shared/image-src';
 /* CodeByAhmad - FitMind Forum Standard Professional Module */
 
 import { CommonModule, isPlatformBrowser } from '@angular/common';
@@ -27,7 +28,7 @@ import { ReportService } from '../../Shared/report.service';
 
 @Component({
   selector: 'app-posts',
-  imports: [CommonModule, CommentsComponent, RouterModule, FormsModule, ReactiveFormsModule, PollCardComponent, MarkdownPipe, PostCardSkeletonComponent, SkeletonComponent, ReportModalComponent],
+  imports: [ImageSrcPipe, CommonModule, CommentsComponent, RouterModule, FormsModule, ReactiveFormsModule, PollCardComponent, MarkdownPipe, PostCardSkeletonComponent, SkeletonComponent, ReportModalComponent],
   templateUrl: './posts.component.html',
   styleUrls: ['./posts.component.css'],
 })
@@ -243,8 +244,11 @@ export class PostsComponent implements OnInit {
 
     if (isPlatformBrowser(this.platformId)) {
       this.AuthService.appUserId$.subscribe((userId) => {
-        this.userId = userId || 0;
-        this.getAllPosts();
+        const newId = userId || 0;
+        if (this.userId !== newId || !this.posts) {
+          this.userId = newId;
+          this.getAllPosts();
+        }
       });
 
       // Subscribe to pending action replay after login
@@ -468,11 +472,11 @@ export class PostsComponent implements OnInit {
 
     let promptGoal = '';
     if (promptType === 'summary') {
-      promptGoal = 'Provide a structured summary of this post with key takeaways, main points, and conclusions in bullet points.';
+      promptGoal = 'Give a 3-bullet summary of this post. Keep it very short — max 2 lines per bullet.';
     } else if (promptType === 'action') {
-      promptGoal = 'Provide practical, actionable fitness and nutrition advice, workout tips, or step-by-step guidance based on this post.';
+      promptGoal = 'Give 3 quick actionable tips based on this post. One line each, no fluff.';
     } else if (promptType === 'science') {
-      promptGoal = 'Fact-check this post from an exercise physiology, sports science, and clinical nutrition perspective with evidence-based insights.';
+      promptGoal = 'Give 3 brief science-backed insights about this post. One line each.';
     }
 
     const postContext = `[POST TITLE]: ${this.selectedAiPost.title}
@@ -516,7 +520,8 @@ ${this.selectedAiPost.poll ? `[POLL QUESTION]: ${this.selectedAiPost.poll.questi
             detectedIntent: this.aiPostIntent || undefined,
             intentDisplayName: this.aiPostIntentDisplayName || undefined,
             confidenceScore: this.aiPostConfidence || undefined,
-            isSafetyAlert: this.aiPostSafetyAlert
+            isSafetyAlert: this.aiPostSafetyAlert,
+            recommendedTrainers: res?.recommendedTrainers
           }
         ];
       },
@@ -603,7 +608,8 @@ User Question: ${userQ}`;
           detectedIntent: res?.detectedIntent,
           intentDisplayName: res?.intentDisplayName,
           confidenceScore: res?.confidenceScore,
-          isSafetyAlert: res?.isSafetyAlert
+          isSafetyAlert: res?.isSafetyAlert,
+          recommendedTrainers: res?.recommendedTrainers
         });
       },
       error: () => {

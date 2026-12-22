@@ -1,3 +1,4 @@
+import { toImageSrc } from './image-src';
 import { inject, Injectable } from '@angular/core';
 import {
   AppUser,
@@ -166,7 +167,7 @@ export class AuthService {
     this.masterServices.getProfilePicture(userId).subscribe({
       next: (image) => {
         if (image) {
-          photosObj.profilePhoto = `data:image/jpeg;base64,${image}`;
+          photosObj.profilePhoto = toImageSrc(image as any);
           sessionStorage.setItem('cached_profile_photo', photosObj.profilePhoto);
           this.updateAppUserPhotos(photosObj);
         }
@@ -177,7 +178,7 @@ export class AuthService {
     this.masterServices.getBackgroundPicture(userId).subscribe({
       next: (image) => {
         if (image) {
-          photosObj.backgroundPhoto = `data:image/jpeg;base64,${image}`;
+          photosObj.backgroundPhoto = toImageSrc(image as any);
           sessionStorage.setItem('cached_bg_photo', photosObj.backgroundPhoto);
           this.updateAppUserPhotos(photosObj);
         }
@@ -200,7 +201,7 @@ export class AuthService {
           // Update only the profile photo while keeping the background photo unchanged
           const updatedPhotos: AppUserPhotos = {
             ...currentPhotos,
-            profilePhoto: `data:image/jpeg;base64,${image}`,
+            profilePhoto: toImageSrc(image as any),
           };
 
           // Push updated object to BehaviorSubject
@@ -218,7 +219,7 @@ export class AuthService {
 
         const updateObj: AppUserPhotos = {
           ...currentObj,
-          backgroundPhoto: `data:image/jpeg;base64,${image}`,
+          backgroundPhoto: toImageSrc(image as any),
         };
 
         this.updateAppUserPhotos(updateObj);

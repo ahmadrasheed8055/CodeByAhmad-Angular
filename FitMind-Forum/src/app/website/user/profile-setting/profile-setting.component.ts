@@ -57,7 +57,7 @@ export class ProfileSettingComponent implements OnInit {
   isTaken: any = false;
   isCheckingUniqueName: boolean = false;
   deleteProfileModal = '#deleteProfileModal';
-  activeTab: 'profile' | 'password' | 'notifications' | 'account' = 'profile';
+  activeTab: 'profile' | 'password' | 'account' = 'profile';
   isSavingUser: boolean = false;
   isChangingPassword: boolean = false;
   categoriesList: ICategories[] = [];

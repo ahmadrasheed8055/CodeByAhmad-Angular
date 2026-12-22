@@ -20,9 +20,6 @@
         <button type="button" class="btn settings-tab-pill" [class.active]="activeTab === 'password'" (click)="activeTab = 'password'">
           Password & Security
         </button>
-        <button type="button" class="btn settings-tab-pill" [class.active]="activeTab === 'notifications'" (click)="activeTab = 'notifications'">
-          Notifications
-        </button>
         <button type="button" class="btn settings-tab-pill" [class.active]="activeTab === 'account'" (click)="activeTab = 'account'">
           Account & Danger Zone
         </button>
@@ -294,101 +291,7 @@
     </div>
 
 
-    <!-- ==============================================
-         TAB 3: NOTIFICATION SETTINGS (Matching Reference Image)
-         ============================================== -->
-    <div *ngIf="activeTab === 'notifications'" class="settings-card card border-0 shadow-sm rounded-4 p-4 p-md-5">
-      
-      <div class="pb-3 mb-4 border-bottom">
-        <h5 class="fw-bold mb-1">Notification settings</h5>
-        <p class="text-muted fs-7 mb-0">We may still send you important notifications about your account outside of your notification settings.</p>
-      </div>
 
-      <div class="d-flex flex-column gap-4">
-        
-        <!-- Row 1: Comments (Reference Layout) -->
-        <div class="row align-items-center py-3 border-bottom g-3">
-          <div class="col-md-7">
-            <h6 class="fw-bold mb-1">Comments</h6>
-            <p class="text-muted fs-7 mb-0">These are notifications for comments on your posts and replies to your comments.</p>
-          </div>
-          <div class="col-md-5">
-            <div class="d-flex align-items-center justify-content-md-end gap-4">
-              <!-- Push Switch -->
-              <div class="form-check form-switch d-flex align-items-center gap-2 m-0 ps-0">
-                <input class="form-check-input notif-toggle-switch" type="checkbox" role="switch" id="pushComments" checked>
-                <label class="form-check-label fs-7 fw-semibold" for="pushComments">Push</label>
-              </div>
-              <!-- Email Switch -->
-              <div class="form-check form-switch d-flex align-items-center gap-2 m-0 ps-0">
-                <input class="form-check-input notif-toggle-switch" type="checkbox" role="switch" id="emailComments" checked>
-                <label class="form-check-label fs-7 fw-semibold" for="emailComments">Email</label>
-              </div>
-              <!-- SMS Switch -->
-              <div class="form-check form-switch d-flex align-items-center gap-2 m-0 ps-0">
-                <input class="form-check-input notif-toggle-switch" type="checkbox" role="switch" id="smsComments">
-                <label class="form-check-label fs-7 text-muted" for="smsComments">SMS</label>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Row 2: Tags & Mentions (Reference Layout) -->
-        <div class="row align-items-center py-3 border-bottom g-3">
-          <div class="col-md-7">
-            <h6 class="fw-bold mb-1">Tags & Mentions</h6>
-            <p class="text-muted fs-7 mb-0">These are notifications for when someone tags you in a comment, post or story.</p>
-          </div>
-          <div class="col-md-5">
-            <div class="d-flex align-items-center justify-content-md-end gap-4">
-              <!-- Push Switch -->
-              <div class="form-check form-switch d-flex align-items-center gap-2 m-0 ps-0">
-                <input class="form-check-input notif-toggle-switch" type="checkbox" role="switch" id="pushTags" checked>
-                <label class="form-check-label fs-7 fw-semibold" for="pushTags">Push</label>
-              </div>
-              <!-- Email Switch -->
-              <div class="form-check form-switch d-flex align-items-center gap-2 m-0 ps-0">
-                <input class="form-check-input notif-toggle-switch" type="checkbox" role="switch" id="emailTags">
-                <label class="form-check-label fs-7 text-muted" for="emailTags">Email</label>
-              </div>
-              <!-- SMS Switch -->
-              <div class="form-check form-switch d-flex align-items-center gap-2 m-0 ps-0">
-                <input class="form-check-input notif-toggle-switch" type="checkbox" role="switch" id="smsTags">
-                <label class="form-check-label fs-7 text-muted" for="smsTags">SMS</label>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Row 3: Reminders & Updates (Reference Layout) -->
-        <div class="row align-items-center py-3 g-3">
-          <div class="col-md-7">
-            <h6 class="fw-bold mb-1">Reminders & Updates</h6>
-            <p class="text-muted fs-7 mb-0">These are notifications to remind you of updates and community activity you might have missed.</p>
-          </div>
-          <div class="col-md-5">
-            <div class="d-flex align-items-center justify-content-md-end gap-4">
-              <!-- Push Switch -->
-              <div class="form-check form-switch d-flex align-items-center gap-2 m-0 ps-0">
-                <input class="form-check-input notif-toggle-switch" type="checkbox" role="switch" id="pushReminders">
-                <label class="form-check-label fs-7 text-muted" for="pushReminders">Push</label>
-              </div>
-              <!-- Email Switch -->
-              <div class="form-check form-switch d-flex align-items-center gap-2 m-0 ps-0">
-                <input class="form-check-input notif-toggle-switch" type="checkbox" role="switch" id="emailReminders">
-                <label class="form-check-label fs-7 text-muted" for="emailReminders">Email</label>
-              </div>
-              <!-- SMS Switch -->
-              <div class="form-check form-switch d-flex align-items-center gap-2 m-0 ps-0">
-                <input class="form-check-input notif-toggle-switch" type="checkbox" role="switch" id="smsReminders">
-                <label class="form-check-label fs-7 text-muted" for="smsReminders">SMS</label>
-              </div>
-            </div>
-          </div>
-        </div>
-
-      </div>
-    </div>
 
 
     <!-- ==============================================

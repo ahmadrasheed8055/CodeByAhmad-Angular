@@ -1,3 +1,4 @@
+import { ImageSrcPipe } from '../../Shared/image-src';
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
@@ -8,7 +9,7 @@ import { SearchSkeletonComponent } from '../../Shared/skeleton';
 @Component({
   selector: 'app-search-results',
   standalone: true,
-  imports: [CommonModule, RouterModule, SearchSkeletonComponent],
+  imports: [ImageSrcPipe, CommonModule, RouterModule, SearchSkeletonComponent],
   templateUrl: './search-results.component.html',
   styleUrls: ['./search-results.component.css']
 })

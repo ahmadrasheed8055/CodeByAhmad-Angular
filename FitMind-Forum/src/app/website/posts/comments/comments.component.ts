@@ -1,3 +1,4 @@
+import { toImageSrc } from '../../../Shared/image-src';
 /* CodeByAhmad - FitMind Forum Standard Professional Module */
 
 import {
@@ -81,7 +82,7 @@ export class CommentsComponent implements OnInit, OnChanges {
           } else {
             this.userImage = '';
           }
-          if (this.postId) {
+          if (this.postId && this.showCommentsList) {
             this.loadComments();
           }
         }
@@ -138,7 +139,7 @@ export class CommentsComponent implements OnInit, OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes['postId'] && changes['postId'].currentValue) {
+    if ((changes['postId'] || changes['showCommentsList']) && this.showCommentsList && this.postId) {
       this.loadComments();
     }
     if (changes['showCommentsList'] && changes['showCommentsList'].currentValue === false) {
@@ -182,8 +183,7 @@ export class CommentsComponent implements OnInit, OnChanges {
 
   getCommentAvatar(image: string | null | undefined): string {
     if (!image) return '/img/avatar/default.png';
-    if (image.startsWith('data:')) return image;
-    return 'data:image/jpeg;base64,' + image;
+    return toImageSrc(image);
   }
 
   private loadComments(): void {
@@ -238,7 +238,7 @@ export class CommentsComponent implements OnInit, OnChanges {
   fetchCurrentUser(): void {
     this.masterService.getProfilePicture(this.userId).subscribe({
       next: (image: any) => {
-        this.userImage = image ? `data:image/jpeg;base64,${image}` : '';
+        this.userImage = toImageSrc(image);
       },
       error: (err) => console.error('Error fetching profile photo:', err),
     });
@@ -290,10 +290,14 @@ export class CommentsComponent implements OnInit, OnChanges {
         };
 
         this.allComments.unshift(newComment);
-        this.visibleComments.unshift(newComment);
+        this.updateVisible();
         this.newCommentText = '';
         this.snakBarService.showSuccess('Comment added successfully.');
-        this.commentCountChanged.emit(this.allComments.length);
+        if (this.showCommentsList) {
+          this.commentCountChanged.emit(this.allComments.length);
+        } else {
+          this.loadComments(); // list not loaded yet: fetch it so the count stays correct
+        }
         this.isSubmitting = false;
 
         if (this.postAuthorUserId) {

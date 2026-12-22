@@ -1,3 +1,4 @@
+import { toImageSrc } from '../../Shared/image-src';
 import { Component, inject, OnInit, AfterViewInit, OnDestroy, ViewChild, ElementRef, PLATFORM_ID } from '@angular/core';
 import { FooterComponent } from '../footer/footer.component';
 import { Router, RouterModule } from '@angular/router';
@@ -95,9 +96,6 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       this.loadCommunityMembers();
       this.loadSuggestedTrainers();
     });
-
-    this.loadCommunityMembers();
-    this.loadSuggestedTrainers();
   }
 
   cleanWhatsApp(number?: string): string {
@@ -132,7 +130,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
             if (p.userId && p.userName && p.userId !== currentUserId) {
               let avatar = 'img/avatar/default.png';
               if (p.userImage && p.userImage !== 'null' && p.userImage.trim().length > 20) {
-                avatar = p.userImage.startsWith('data:') ? p.userImage : 'data:image/jpeg;base64,' + p.userImage;
+                avatar = toImageSrc(p.userImage);
               }
 
               const bio = p.categoryName ? `${p.categoryName} Enthusiast` : 'Active Community Member';
@@ -260,7 +258,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
                   this.MasterService.getProfilePicture(t.id).subscribe({
                     next: (pic: any) => {
                       if (pic && typeof pic === 'string' && pic.length > 50) {
-                        followedTrainer.avatarUrl = pic.startsWith('data:') ? pic : `data:image/jpeg;base64,${pic}`;
+                        followedTrainer.avatarUrl = toImageSrc(pic);
                       }
                     },
                     error: () => {}
@@ -282,7 +280,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
                 this.MasterService.getProfilePicture(t.id).subscribe({
                   next: (pic: any) => {
                     if (pic && typeof pic === 'string' && pic.length > 50) {
-                      item.avatarUrl = pic.startsWith('data:') ? pic : `data:image/jpeg;base64,${pic}`;
+                      item.avatarUrl = toImageSrc(pic);
                     }
                   },
                   error: () => {},

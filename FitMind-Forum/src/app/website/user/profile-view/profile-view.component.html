@@ -586,7 +586,7 @@
                        style="cursor: pointer;" 
                        data-bs-toggle="modal" 
                        data-bs-target="#showFullImageModal">
-                    <img [src]="'data:image/jpeg;base64,' + postsData.postImageUrl" 
+                    <img loading="lazy" [src]="postsData.postImageUrl | imgSrc" 
                          alt="Post Media" 
                          class="w-100 post-media-img object-fit-cover" 
                          style="max-height: 400px;">

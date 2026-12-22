@@ -2,6 +2,16 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, Subject } from 'rxjs';
 
+export interface RecommendedTrainer {
+  id: number;
+  username: string;
+  specialization?: string;
+  yearsOfExperience?: number;
+  certifications?: string;
+  whatsAppNumber?: string;
+  whatsAppUrl?: string;
+}
+
 export interface ChatMessage {
   id: string;
   sender: 'user' | 'bot';
@@ -14,6 +24,7 @@ export interface ChatMessage {
   confidenceScore?: number;
   isSafetyAlert?: boolean;
   safetyWarning?: string;
+  recommendedTrainers?: RecommendedTrainer[];
 }
 
 export interface ChatHistory {
@@ -37,6 +48,7 @@ export interface ChatResponseDTO {
   confidenceScore?: number;
   isSafetyAlert?: boolean;
   safetyWarning?: string;
+  recommendedTrainers?: RecommendedTrainer[];
 }
 
 @Injectable({
