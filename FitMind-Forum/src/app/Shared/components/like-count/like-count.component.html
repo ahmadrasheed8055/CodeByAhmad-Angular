@@ -1,0 +1,31 @@
+<button *ngIf="count; else noLikes" type="button" class="like-count" (click)="open()"
+        aria-haspopup="dialog" title="See who liked this">
+  {{ count }}<ng-container *ngIf="withLabel"> {{ count === 1 ? 'like' : 'likes' }}</ng-container>
+</button>
+<ng-template #noLikes><span *ngIf="!withLabel" class="like-count-zero">0</span></ng-template>
+
+<dialog #dialog class="likes-dialog" aria-label="People who liked this" (click)="onDialogClick($event)" (close)="onClosed()">
+  <div *ngIf="isOpen" class="likes-content">
+    <div class="likes-head">
+      <strong>Likes</strong>
+      <button type="button" class="btn-close" aria-label="Close" (click)="close()"></button>
+    </div>
+
+    <div class="likes-body">
+      <p *ngIf="state === 'loading'" class="likes-note">Loading...</p>
+      <p *ngIf="state === 'error'" class="likes-note">
+        Could not load the likes.
+        <button type="button" class="likes-retry" (click)="load()">Try again</button>
+      </p>
+      <p *ngIf="state === 'ready' && !likers.length" class="likes-note">No likes yet.</p>
+
+      <a *ngFor="let person of likers" class="likes-row" [routerLink]="['/profile', person.id]" (click)="close()">
+        <img [src]="(person.photo | imgSrc) || '/img/avatar/default.png'" alt="">
+        <span class="likes-person">
+          <span class="likes-name">{{ person.username }}</span>
+          <span class="likes-sub">{{ person.role === 'Trainer' ? 'Trainer' : (person.uniqueName ? '@' + person.uniqueName : 'Member') }}</span>
+        </span>
+      </a>
+    </div>
+  </div>
+</dialog>

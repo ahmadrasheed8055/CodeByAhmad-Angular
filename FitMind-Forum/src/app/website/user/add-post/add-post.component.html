@@ -75,8 +75,9 @@
                           *
                         </span>
                       </label>
-                      <textarea class="w-10" formControlName="description" placeholder="What would you like to share?" rows="3"
+                      <textarea #mentionBox class="w-10" formControlName="description" placeholder="What would you like to share? Type &#64; to mention someone." rows="3"
                         spellcheck="false"></textarea>
+                      <app-mention-list [field]="mentionBox"></app-mention-list>
 
                       <small class="text-danger"
                         *ngIf="postForm.controls['description'].errors?.['minlength'] && postForm.controls['description'].touched">

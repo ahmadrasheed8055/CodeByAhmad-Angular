@@ -206,22 +206,22 @@
 
               <!-- Stats Badges -->
               <div class="profile-stats-row d-flex align-items-center gap-3">
-                <div class="profile-stat-badge">
+                <button type="button" class="profile-stat-badge" (click)="openStatList('followers')">
                   <span class="stat-num fw-bold">{{ user.followersCount || 0 }}</span>
                   <span class="stat-text text-muted fs-8">Followers</span>
-                </div>
-                <div class="profile-stat-badge">
+                </button>
+                <button type="button" class="profile-stat-badge" (click)="openStatList('following')">
                   <span class="stat-num fw-bold">{{ user.followingCount || 0 }}</span>
                   <span class="stat-text text-muted fs-8">Following</span>
-                </div>
-                <div class="profile-stat-badge">
+                </button>
+                <button type="button" class="profile-stat-badge" (click)="showMyPosts(postsSection)">
                   <span class="stat-num fw-bold">{{ user.totalPosts || userPosts.length || 0 }}</span>
                   <span class="stat-text text-muted fs-8">Posts</span>
-                </div>
-                <div class="profile-stat-badge">
+                </button>
+                <button type="button" class="profile-stat-badge" (click)="openStatList('liked-posts')">
                   <span class="stat-num fw-bold">{{ user.totalLikes || 0 }}</span>
                   <span class="stat-text text-muted fs-8">Likes</span>
-                </div>
+                </button>
               </div>
 
             </div>
@@ -377,7 +377,7 @@
     <!-- ==============================================
          CLEAN POSTS FEED SECTION (No Nested "Box in Box")
          ============================================== -->
-    <div class="posts-feed-section">
+    <div class="posts-feed-section" #postsSection>
 
       <!-- Section Header Bar (Title & Filter Pills) -->
       <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 pb-3 mb-4 border-bottom">
@@ -531,7 +531,8 @@
                   </div>
                   <div>
                     <label class="form-label fs-7 fw-bold text-muted">Description <span class="text-danger">*</span></label>
-                    <textarea formControlName="description" class="form-control fs-7" rows="3" placeholder="Post description"></textarea>
+                    <textarea #mentionBox formControlName="description" class="form-control fs-7" rows="3" placeholder="Post description"></textarea>
+                    <app-mention-list [field]="mentionBox"></app-mention-list>
                   </div>
 
                   <!-- Image Preview -->
@@ -576,7 +577,7 @@
               <ng-template #showContent>
                 <ng-container *ngIf="!postsData.poll">
                   <h5 class="post-title fw-bold mb-2">{{ postsData.title }}</h5>
-                  <p class="post-description mb-3" *ngIf="postsData.description !== 'Poll'">{{ postsData.description }}</p>
+                  <p class="post-description mb-3" *ngIf="postsData.description !== 'Poll'"><app-mention-text [text]="postsData.description"></app-mention-text></p>
                   
                   <div *ngIf="postsData.postImageUrl" 
                        (click)="openFullImageModal(postsData.postImageUrl)" 
@@ -611,11 +612,12 @@
                   <!-- Like Button -->
                   <button type="button" 
                           class="btn post-footer-action-btn d-flex align-items-center gap-2 px-3 py-1 rounded-pill"
+                          title="Like" aria-label="Like"
                           [class.active-reaction]="postsData.isReactedByMe === true && authService.isLoggedIn()"
                           (click)="addPostReaction(true, postsData)">
                     <i class="bi fs-5" [ngClass]="(postsData.isReactedByMe === true && authService.isLoggedIn()) ? 'bi-hand-thumbs-up-fill text-success' : 'bi-hand-thumbs-up'"></i>
-                    <span class="fw-semibold fs-7">{{ postsData.likeCount || 0 }}</span>
                   </button>
+                  <app-like-count class="fs-7" type="post" [targetId]="postsData.postId" [count]="postsData.likeCount"></app-like-count>
 
                   <!-- Dislike Button -->
                   <button type="button" 
@@ -760,3 +762,35 @@
 
 <!-- 5. Profile Report Modal -->
 <app-report-modal [modalId]="'profileReportModal'" [targetType]="'profile'" [targetId]="profileUserId"></app-report-modal>
+
+<div *ngIf="statList" class="stat-overlay" (click)="closeStatList()" (keydown.escape)="closeStatList()">
+  <div class="stat-dialog" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+    <div class="stat-dialog-head">
+      <strong>{{ statList === 'followers' ? 'Followers' : statList === 'following' ? 'Following' : 'Liked posts' }}</strong>
+      <button type="button" class="btn-close" aria-label="Close" (click)="closeStatList()"></button>
+    </div>
+    <div class="stat-dialog-body">
+      <p *ngIf="statLoading" class="stat-empty">Loading...</p>
+      <p *ngIf="!statLoading && !statItems.length" class="stat-empty">Nothing here yet.</p>
+
+      <ng-container *ngIf="statList !== 'liked-posts'">
+        <button type="button" class="stat-row" *ngFor="let person of statItems" (click)="openFromList(person.id)">
+          <img [src]="person.photo || 'img/avatar/default.png'" alt="">
+          <span>
+            <span class="stat-name">{{ person.username }}</span>
+            <span class="stat-sub">{{ person.role === 'Trainer' ? 'Trainer' : (person.uniqueName ? '@' + person.uniqueName : 'Member') }}</span>
+          </span>
+        </button>
+      </ng-container>
+
+      <ng-container *ngIf="statList === 'liked-posts'">
+        <button type="button" class="stat-row" *ngFor="let post of statItems" (click)="openFromList(post.authorId, post.postId)">
+          <span>
+            <span class="stat-name">{{ post.title }}</span>
+            <span class="stat-sub">by {{ post.authorName }}</span>
+          </span>
+        </button>
+      </ng-container>
+    </div>
+  </div>
+</div>

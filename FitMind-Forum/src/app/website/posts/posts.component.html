@@ -106,11 +106,13 @@
           <span class="fs-8 text-muted">{{ (inlinePostForm.get('description')?.value || '').length }}/1000</span>
         </div>
         <textarea 
+          #mentionBox
           formControlName="description" 
           rows="4" 
-          placeholder="Write your thoughts, workout notes, or fitness tips here..." 
+          placeholder="Write your thoughts, workout notes, or fitness tips here. Type &#64; to mention someone." 
           class="form-control inline-input fs-7"
           [class.is-invalid]="inlinePostForm.get('description')?.invalid && (inlinePostForm.get('description')?.touched || inlineFormSubmitted)"></textarea>
+        <app-mention-list [field]="mentionBox"></app-mention-list>
         <div class="invalid-feedback fs-8" *ngIf="inlinePostForm.get('description')?.invalid && (inlinePostForm.get('description')?.touched || inlineFormSubmitted)">
           Description is required (must be 10 to 1000 characters).
         </div>
@@ -261,7 +263,7 @@
       class="btn filter-pill"
       [class.active]="activeFilter === 'latest'"
       (click)="setFilter('latest')">
-      All updates
+      All<span class="pill-extra">&nbsp;updates</span>
     </button>
 
     <!-- Likes / Popular Pill -->
@@ -299,27 +301,17 @@
   <div class="d-flex align-items-center">
     <button 
       type="button" 
-      class="btn filter-search-btn rounded-circle d-flex align-items-center justify-content-center"
-      [class.spinning]="isRefreshing"
+      class="btn filter-search-btn d-flex align-items-center justify-content-center"
+      [class.has-updates]="updatesCount > 0 && !isRefreshing"
       [disabled]="isRefreshing"
-      (click)="refreshPosts()"
-      title="Reload Feed"
-      aria-label="Reload Feed">
+      (click)="showUpdates()"
+      [title]="updatesCount > 0 ? updatesLabel : 'Refresh feed'"
+      [attr.aria-label]="updatesCount > 0 ? 'Refresh feed: ' + updatesLabel : 'Refresh feed'">
       <i class="bi bi-arrow-clockwise fs-5" [class.spin-icon]="isRefreshing"></i>
+      <span *ngIf="updatesCount > 0 && !isRefreshing">{{ newPosts.length ? newPosts.length + ' new' : 'Updated' }}</span>
     </button>
   </div>
 
-</div>
-
-<!-- Floating New Content Notification Pill -->
-<div *ngIf="newPostsCount > 0" class="new-posts-pill-container text-center mb-4" data-aos="zoom-in">
-  <button 
-    type="button" 
-    class="btn btn-new-posts-pill shadow-lg d-inline-flex align-items-center justify-content-center gap-2 px-4 py-2 rounded-pill fw-bold text-white border-0"
-    (click)="refreshAndClearPill()">
-    <i class="bi bi-arrow-clockwise fs-5 spin-on-hover"></i>
-    <span>✨ {{ newPostsCount }} new {{ newPostsCount === 1 ? 'update' : 'updates' }} available • Click to refresh</span>
-  </button>
 </div>
 
 <!-- 3. FEED CARDS LIST -->
@@ -362,7 +354,7 @@
 
   <!-- Post Cards Loop -->
   @for (postsData of filteredPosts; track postsData.postId) {
-  <div *ngIf="!postsData.isDeleted" class="fitjoin-post-card card border-0 mb-3 shadow-sm">
+  <div *ngIf="!postsData.isDeleted" class="fitjoin-post-card card border-0 mb-3 shadow-sm" [class.just-arrived]="arrivedIds.has(postsData.postId)">
     
     <!-- Standard Post Header -->
     <div class="card-header border-bottom-0 pt-4 pb-2 px-4 bg-transparent" *ngIf="!postsData.poll">
@@ -446,7 +438,7 @@
 
         <!-- Post Description -->
         <p class="post-description mb-3" *ngIf="postsData.description !== 'Poll'">
-          {{ postsData.description }}
+          <app-mention-text [text]="postsData.description"></app-mention-text>
         </p>
 
         <!-- Full-Width Post Media Image (Smooth rounded corners) -->
@@ -518,10 +510,8 @@
 
         <!-- Right: Social Stats Text & Bookmarking -->
         <div class="d-flex align-items-center gap-3 text-muted fs-8">
-          <!-- Liked by info -->
-          <span *ngIf="(postsData.likeCount || 0) > 0">
-            Liked by <strong>{{ postsData.userName }}</strong><ng-container *ngIf="(postsData.likeCount || 0) > 1"> and {{ (postsData.likeCount || 0) - 1 }} {{ ((postsData.likeCount || 0) - 1) === 1 ? 'other' : 'others' }}</ng-container>
-          </span>
+          <!-- Likes: opens the list of people -->
+          <app-like-count *ngIf="postsData.likeCount" type="post" [targetId]="postsData.postId" [count]="postsData.likeCount" [withLabel]="true"></app-like-count>
 
           <!-- Comments Count -->
           <a href="javascript:void(0)" (click)="toggleComments(postsData.postId)" class="text-muted text-decoration-none">
@@ -551,6 +541,17 @@
   </div>
   }
 
+</div>
+
+<!-- New posts capsule: stays at the bottom of the screen until the feed is refreshed -->
+<div class="feed-capsule-dock" aria-live="polite">
+  <button *ngIf="updatesCount > 0 && !isRefreshing" type="button" class="feed-capsule" (click)="showUpdates()">
+    <span class="capsule-faces" *ngIf="updatesFaces.length">
+      <img *ngFor="let face of updatesFaces" [src]="face" alt="">
+    </span>
+    <span>{{ updatesLabel }}</span>
+    <span class="capsule-action"><i class="bi bi-arrow-up"></i> Refresh</span>
+  </button>
 </div>
 
 <!-- Full Image Modal -->

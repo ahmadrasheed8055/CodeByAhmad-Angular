@@ -35,7 +35,8 @@ export class RegisterComponent implements OnInit {
     this.appForm = new FormGroup({
       userName: new FormControl('', [
         Validators.required,
-        Validators.minLength(3),
+        Validators.pattern(/^\s*\S.*\S.*\S\s*$/), // at least 3 characters, not counting spaces
+        Validators.maxLength(50),
       ]),
       email: new FormControl(this.user.email),
       role: new FormControl('User', [Validators.required]),
@@ -60,6 +61,7 @@ export class RegisterComponent implements OnInit {
   //user object
   successMessage: string = '';
   hidePassword: boolean = true;
+  isSubmitting: boolean = false;
   showSuccess(message: string) {
     this.snackMessageService.showSuccess(message);
   }
@@ -69,14 +71,17 @@ export class RegisterComponent implements OnInit {
   }
 
   addUser() {
+    if (this.appForm.invalid || this.isSubmitting) return;
+    this.isSubmitting = true;
     const formData = this.appForm.value;
     const userEmail = localStorage.getItem('userEmail');
     const newUser: RegisterUserDTO = {
       Id: 0,
-      Username: formData.userName,
+      Username: formData.userName.trim(),
       Email: userEmail || '',
       PasswordHash: formData.password,
-      Role: formData.role || 'User'
+      Role: formData.role || 'User',
+      Token: this.route.snapshot.queryParamMap.get('token') || ''
     };
     
     this.services.addAppUser(newUser).subscribe(
@@ -99,11 +104,15 @@ export class RegisterComponent implements OnInit {
               if (closeBtn) closeBtn.click();
             });
           },
-          error: (err) => console.log('Auto-login failed', err)
+          error: () => {
+            this.showSuccess('Your account is ready. Please log in.');
+            this.router.navigate(['/home']);
+          }
         });
       },
       (error: any) => {
-        this.showError("Error adding this user!");
+        this.isSubmitting = false;
+        this.showError(error.error?.message || "Your account could not be created. Please try again.");
       }
     );
   }

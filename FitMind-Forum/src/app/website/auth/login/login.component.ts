@@ -131,6 +131,8 @@ export class LoginComponent implements OnInit {
             this.errorMessage = 'User not found';
           } else if (error.status === 400) {
             this.errorMessage = 'Invalid password';
+          } else if (error.status === 403) {
+            this.errorMessage = error.error?.message || 'This account is not active.';
           } else {
             this.errorMessage = 'An error occurred while logging in';
           }

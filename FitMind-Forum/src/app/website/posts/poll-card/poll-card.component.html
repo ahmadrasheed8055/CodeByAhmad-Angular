@@ -39,7 +39,7 @@
         {{ post?.isFollowingAuthor ? 'Following' : 'Follow' }}
       </button>
 
-      <a *ngIf="loggedInUserId > 0" class="dropdown-toggle text-muted fs-5 text-decoration-none p-1 ms-1" href="javascript:void(0)" data-bs-toggle="dropdown">
+      <a *ngIf="loggedInUserId > 0" class="text-muted fs-5 text-decoration-none p-1 ms-1" href="javascript:void(0)" data-bs-toggle="dropdown">
         <i class="bi bi-three-dots"></i>
       </a>
       <div class="dropdown-menu dropdown-menu-end shadow border-0" *ngIf="loggedInUserId > 0">

@@ -68,6 +68,7 @@ export class NotificationService {
             let title = 'New Notification';
             if (n.notificationType === 'comment') title = 'New Comment';
             if (n.notificationType === 'reaction') title = 'New Reaction';
+            if (n.notificationType === 'mention') title = 'New Mention';
             
             return {
               id: n.notificationId.toString(),
@@ -79,6 +80,7 @@ export class NotificationService {
               timestamp: new Date(n.createdAt),
               isRead: n.isRead,
               targetId: n.targetId,
+              postAuthorId: n.postAuthorId,
               isFollowingActor: n.isFollowingActor
             };
           });

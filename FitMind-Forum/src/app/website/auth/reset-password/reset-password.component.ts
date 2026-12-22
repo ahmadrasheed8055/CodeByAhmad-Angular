@@ -100,10 +100,13 @@ export class ResetPasswordComponent implements OnInit {
                   }
                 });
               },
-              error: () => this.router.navigate(['/login'])
+              error: (err) => {
+                this.messages.showError(err.error?.message || 'Please log in with your new password.');
+                this.router.navigate(['/home']);
+              }
             });
           } else {
-            this.router.navigate(['/login']);
+            this.router.navigate(['/home']);
           }
         },
         error: (err) => {

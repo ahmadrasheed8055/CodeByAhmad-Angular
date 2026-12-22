@@ -2,7 +2,7 @@ import { ImageSrcPipe } from '../../Shared/image-src';
 /* CodeByAhmad - FitMind Forum Standard Professional Module */
 
 import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { Component, inject, OnInit, PLATFORM_ID } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit, PLATFORM_ID } from '@angular/core';
 import { AddPostComponent } from '../user/add-post/add-post.component';
 import { MasterService } from '../../Shared/master.service';
 import { SnackBarServiceService } from '../../Shared/snack-bar-service.service';
@@ -23,12 +23,16 @@ import { ChatbotService, ChatMessage } from '../../Shared/chatbot.service';
 import { MarkdownPipe } from '../../Shared/markdown.pipe';
 import { PendingActionService } from '../../Shared/pending-action.service';
 import { PostCardSkeletonComponent, SkeletonComponent } from '../../Shared/skeleton';
+import { LikeCountComponent } from '../../Shared/components/like-count/like-count.component';
 import { ReportModalComponent } from '../../Shared/components/report-modal/report-modal.component';
+import { MentionListComponent } from '../../Shared/components/mentions/mention-list.component';
+import { MentionTextComponent } from '../../Shared/components/mentions/mention-text.component';
+import { FeedHeadItem } from '../../Shared/master.service';
 import { ReportService } from '../../Shared/report.service';
 
 @Component({
   selector: 'app-posts',
-  imports: [ImageSrcPipe, CommonModule, CommentsComponent, RouterModule, FormsModule, ReactiveFormsModule, PollCardComponent, MarkdownPipe, PostCardSkeletonComponent, SkeletonComponent, ReportModalComponent],
+  imports: [ImageSrcPipe, CommonModule, CommentsComponent, RouterModule, FormsModule, ReactiveFormsModule, PollCardComponent, MarkdownPipe, PostCardSkeletonComponent, SkeletonComponent, ReportModalComponent, LikeCountComponent, MentionListComponent, MentionTextComponent],
   templateUrl: './posts.component.html',
   styleUrls: ['./posts.component.css'],
 })
@@ -189,6 +193,7 @@ export class PostsComponent implements OnInit {
         }
         this.resetInlineForm();
         this.isInlineAddPostOpen = false;
+        if (type === 'publish') this.activeFilter = 'latest';
         this.refreshPosts();
       },
       error: (error) => {
@@ -286,9 +291,7 @@ export class PostsComponent implements OnInit {
       this.getAllPosts();
     }
 
-    this.notificationService.newContentCount$.subscribe(count => {
-      this.newPostsCount = count;
-    });
+    if (isPlatformBrowser(this.platformId)) this.watchForNewPosts();
 
     if (isPlatformBrowser(this.platformId)) {
       const bc = new BroadcastChannel('fitmind_community_notifications');
@@ -323,11 +326,80 @@ export class PostsComponent implements OnInit {
     });
   }
 
-  newPostsCount: number = 0;
+  // Posts on the server that this feed does not show yet
+  newPosts: FeedHeadItem[] = [];
+  editedCount = 0;
+  arrivedIds = new Set<number>();
+  private destroyRef = inject(DestroyRef);
 
-  refreshAndClearPill() {
-    this.notificationService.resetNewContentCount();
+  get updatesCount(): number {
+    return this.newPosts.length + this.editedCount;
+  }
+
+  get updatesLabel(): string {
+    const polls = this.newPosts.filter(p => p.isPoll).length;
+    const posts = this.newPosts.length - polls;
+    const parts: string[] = [];
+    if (posts) parts.push(`${posts} new ${posts === 1 ? 'post' : 'posts'}`);
+    if (polls) parts.push(`${polls} new ${polls === 1 ? 'poll' : 'polls'}`);
+    if (!parts.length) parts.push(`${this.editedCount} ${this.editedCount === 1 ? 'post' : 'posts'} edited`);
+    return parts.join(' and ');
+  }
+
+  /** Up to three faces of the people who posted. */
+  get updatesFaces(): string[] {
+    const byUser = new Map(this.newPosts.map(p => [p.userId, p.userImage || '/img/avatar/default.png']));
+    return [...byUser.values()].slice(0, 3);
+  }
+
+  private watchForNewPosts() {
+    const check = () => {
+      if (document.visibilityState === 'visible') this.checkForNewPosts();
+    };
+    const timer = setInterval(check, 10000);
+    document.addEventListener('visibilitychange', check);
+    // another tab of this browser has just posted
+    const sub = this.notificationService.newContentCount$.subscribe(count => {
+      if (count > 0) check();
+    });
+    this.destroyRef.onDestroy(() => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', check);
+      sub.unsubscribe();
+    });
+  }
+
+  private checkForNewPosts() {
+    if (!this.posts || this.isRefreshing) return;
+    const shown = this.posts;
+    this.MasterService.getFeedHead().subscribe({
+      next: head => {
+        // the feed was reloaded while this request was running
+        if (shown !== this.posts || this.isRefreshing) return;
+        const known = new Map(this.posts.map(p => [p.postId, p]));
+        this.newPosts = head.filter(h => !known.has(h.postId));
+        this.editedCount = head.filter(h => known.has(h.postId) && (known.get(h.postId)!.updatedAt as any || null) !== h.updatedAt).length;
+      },
+      error: () => {},
+    });
+  }
+
+  /** Capsule and refresh button: load what is new and show it on top. */
+  showUpdates() {
+    if (this.isRefreshing) return;
+    if (this.newPosts.length) {
+      this.activeFilter = 'latest';
+      if (this.selectedCategoryId) this.clearCategoryFilter();
+    }
+    if (this.updatesCount) window.scrollTo({ top: 0, behavior: 'smooth' });
     this.refreshPosts();
+  }
+
+  /** Likes, comments and votes, slowly losing weight as the post ages. */
+  private hotScore(post: GetAllPostsDTO): number {
+    const activity = (post.likeCount || 0) * 2 + (post.commentCount || 0) * 3 + (post.poll?.totalVotes || 0) + (post.viewCount || 0) * 0.1;
+    const days = Math.max(0, Date.now() - new Date(post.publishAt).getTime()) / 86400000;
+    return activity / (1 + days / 30);
   }
 
   getPostReactionsCount(postId: number) {
@@ -386,13 +458,13 @@ export class PostsComponent implements OnInit {
       result = result.filter((p) => p.categoryId === this.selectedCategoryId);
     }
 
+    // Newest first everywhere, except in Popular
+    const time = (p: GetAllPostsDTO) => new Date(p.publishAt || p.createdAt || 0).getTime();
+    result.sort((a, b) => time(b) - time(a) || b.postId - a.postId);
+
     switch (this.activeFilter) {
       case 'popular':
-        result.sort((a, b) => {
-          const scoreA = (a.likeCount || 0) * 2 + (a.viewCount || 0);
-          const scoreB = (b.likeCount || 0) * 2 + (b.viewCount || 0);
-          return scoreB - scoreA;
-        });
+        result.sort((a, b) => this.hotScore(b) - this.hotScore(a));
         break;
 
       case 'polls':
@@ -401,15 +473,6 @@ export class PostsComponent implements OnInit {
 
       case 'myposts':
         result = result.filter((p) => p.userId === this.userId);
-        break;
-
-      case 'latest':
-      default:
-        result.sort((a, b) => {
-          const dateA = new Date(a.publishAt || a.createdAt || 0).getTime();
-          const dateB = new Date(b.publishAt || b.createdAt || 0).getTime();
-          return dateB - dateA;
-        });
         break;
     }
 
@@ -660,6 +723,11 @@ User Question: ${userQ}`;
     }
     this.MasterService.getAllPosts(this.userId, true).subscribe({
       next: (posts: GetAllPostsDTO[]) => {
+        const before = new Set((this.posts || []).map(p => p.postId));
+        this.arrivedIds = new Set(before.size ? posts.filter(p => !before.has(p.postId)).map(p => p.postId) : []);
+        this.newPosts = [];
+        this.editedCount = 0;
+        this.notificationService.resetNewContentCount();
         this.posts = posts;
         this.updateFilteredPosts();
         this.categoryFilterService.updateCounts(this.posts);
@@ -669,6 +737,7 @@ User Question: ${userQ}`;
       },
       error: (err) => {
         console.error('Error refreshing posts:', err);
+        this.snackBarService.showError('Could not refresh the feed. Please try again.');
         setTimeout(() => {
           this.isRefreshing = false;
         }, 500);
@@ -973,8 +1042,10 @@ User Question: ${userQ}`;
         // Close modal
         document.getElementById('closePollModalBtn')?.click();
         
-        // Refresh feed
-        this.getAllPosts();
+        // Refresh feed, with the new poll on top
+        this.notificationService.notifyNewPoll(this.userId, 'Community Member', payload.title);
+        this.activeFilter = 'latest';
+        this.refreshPosts();
       },
       error: (err) => {
         this.snackBarService.showError('Failed to create poll');

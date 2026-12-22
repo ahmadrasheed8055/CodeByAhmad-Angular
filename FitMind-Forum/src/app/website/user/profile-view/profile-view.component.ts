@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 import { PublicAppUserDTO, AppUserPhotos } from '../../../Model/AppUsers';
 import { AuthService } from '../../../Shared/auth.service';
-import { Subscription, debounceTime, distinctUntilChanged, filter, skip, switchMap, tap } from 'rxjs';
+import { Subscription, combineLatest, map, debounceTime, distinctUntilChanged, filter, skip, switchMap, tap } from 'rxjs';
 import { CommonModule, DatePipe } from '@angular/common';
 import { MasterService } from '../../../Shared/master.service';
 import { GetUserPostsDTO } from '../../../Model/GetUserPosts';
@@ -28,14 +28,17 @@ import { Router, ActivatedRoute, RouterModule } from '@angular/router';
 import { CommentsComponent } from '../../posts/comments/comments.component';
 import { PollCardComponent } from '../../posts/poll-card/poll-card.component';
 import { ProfileSkeletonComponent, PostCardSkeletonComponent } from '../../../Shared/skeleton';
+import { LikeCountComponent } from '../../../Shared/components/like-count/like-count.component';
 import { ReportModalComponent } from '../../../Shared/components/report-modal/report-modal.component';
+import { MentionListComponent } from '../../../Shared/components/mentions/mention-list.component';
+import { MentionTextComponent } from '../../../Shared/components/mentions/mention-text.component';
 import { ReportService } from '../../../Shared/report.service';
 import { getTrainerAvatar } from '../../../Shared/trainer-avatars';
 
 @Component({
   selector: 'app-profile-view',
   standalone: true,
-  imports: [ImageSrcPipe, DatePipe, CommonModule, ReactiveFormsModule, CommentsComponent, RouterModule, PollCardComponent, ProfileSkeletonComponent, PostCardSkeletonComponent, ReportModalComponent],
+  imports: [MentionListComponent, MentionTextComponent, ImageSrcPipe, DatePipe, CommonModule, ReactiveFormsModule, CommentsComponent, RouterModule, PollCardComponent, ProfileSkeletonComponent, PostCardSkeletonComponent, ReportModalComponent, LikeCountComponent],
   templateUrl: './profile-view.component.html',
   styleUrl: './profile-view.component.css',
 })
@@ -241,8 +244,12 @@ export class ProfileViewComponent {
       this.router.navigate(['/']);
     }
     this.subscriptions.add(
-      this.route.paramMap.subscribe(params => {
-        const idParam = params.get('id') || this.route.snapshot.queryParamMap.get('userId');
+      combineLatest([this.route.paramMap, this.route.queryParamMap]).pipe(
+        map(([params, query]) => params.get('id') || query.get('userId')),
+        distinctUntilChanged()
+      ).subscribe(idParam => {
+        this.closeStatList();
+        this.activeTab = 'posts';
         if (idParam) {
           this.profileUserId = +idParam;
         } else {
@@ -312,6 +319,42 @@ export class ProfileViewComponent {
   }
 
   filterSinglePostId: number = 0;
+
+  // The list opened from the Followers / Following / Likes numbers
+  statList: 'followers' | 'following' | 'liked-posts' | null = null;
+  statItems: any[] = [];
+  statLoading = false;
+  private statRequest?: Subscription;
+
+  openStatList(list: 'followers' | 'following' | 'liked-posts') {
+    this.closeStatList();
+    this.statList = list;
+    this.statLoading = true;
+    this.statRequest = this.masterService.getProfileList(this.profileUserId, list).subscribe({
+      next: items => { this.statItems = items || []; this.statLoading = false; },
+      error: () => {
+        this.closeStatList();
+        this.snackBar.showError('Could not load the list. Please try again.');
+      }
+    });
+  }
+
+  closeStatList() {
+    this.statRequest?.unsubscribe();
+    this.statList = null;
+    this.statItems = [];
+    this.statLoading = false;
+  }
+
+  openFromList(userId: number, postId?: number) {
+    this.closeStatList();
+    this.router.navigate(['/profile-view'], { queryParams: postId ? { userId, postId } : { userId } });
+  }
+
+  showMyPosts(section: HTMLElement) {
+    this.setActiveTab('posts');
+    section.scrollIntoView({ behavior: 'smooth' });
+  }
 
   clearSinglePostFilter() {
     this.filterSinglePostId = 0;

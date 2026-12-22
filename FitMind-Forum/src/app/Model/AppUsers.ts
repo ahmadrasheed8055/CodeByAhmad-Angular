@@ -199,6 +199,7 @@ export class RegisterUserDTO {
   Email: string;
   PasswordHash: string;
   Role: string;
+  Token: string;
   
   constructor() {
     this.Id = 0;
@@ -206,6 +207,7 @@ export class RegisterUserDTO {
     this.Email = '';
     this.PasswordHash = '';
     this.Role = 'User';
+    this.Token = '';
   }
 }
 

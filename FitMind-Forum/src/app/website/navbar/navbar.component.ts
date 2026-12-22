@@ -60,7 +60,7 @@ export class NavbarComponent implements OnInit {
       return this.notifications.filter(n => n.type === 'follow');
     }
     if (this.activeNotifTab === 'messages') {
-      return this.notifications.filter(n => n.type === 'comment' || n.type === 'reaction' || n.type === 'post');
+      return this.notifications.filter(n => n.type === 'comment' || n.type === 'reaction' || n.type === 'post' || n.type === 'mention');
     }
     return this.notifications;
   }
@@ -214,7 +214,11 @@ export class NavbarComponent implements OnInit {
   onNotificationClick(notif: NotificationItem) {
     this.notificationService.markAsRead(notif.id);
     if (notif.targetId) {
-      this.router.navigate(['/profile-view'], { queryParams: { postId: notif.targetId } });
+      // a follow points at a person; a mention points at a post on someone else's profile
+      const queryParams = notif.type === 'follow' ? { userId: notif.targetId }
+        : notif.postAuthorId ? { userId: notif.postAuthorId, postId: notif.targetId }
+        : { postId: notif.targetId };
+      this.router.navigate(['/profile-view'], { queryParams });
     } else {
       this.router.navigate(['/profile-view']);
     }

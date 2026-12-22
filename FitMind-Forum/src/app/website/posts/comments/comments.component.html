@@ -49,11 +49,15 @@
 
         <!-- Links & metadata -->
         <div class="post-links d-flex mt-1 align-items-center gap-3">
-          <a href="javascript:void(0)" class="p-0 text-decoration-none d-flex align-items-center"
-             [class.text-success]="comment.isReactedByMe === true"
-             (click)="react(comment, true)">
-             <i class="bi bi-arrow-up-circle me-1"></i> <span class="fw-medium">{{ comment.likeCount || 0 }}</span>
-          </a>
+          <span class="d-flex align-items-center">
+            <a href="javascript:void(0)" class="p-0 text-decoration-none d-flex align-items-center"
+               title="Like" aria-label="Like"
+               [class.text-success]="comment.isReactedByMe === true"
+               (click)="react(comment, true)">
+               <i class="bi bi-arrow-up-circle"></i>
+            </a>
+            <app-like-count type="comment" [targetId]="comment.commentId" [count]="comment.likeCount"></app-like-count>
+          </span>
           <a href="javascript:void(0)" class="p-0 text-decoration-none d-flex align-items-center"
              [class.text-danger]="comment.isReactedByMe === false"
              (click)="react(comment, false)">
@@ -110,11 +114,15 @@
               </div>
               
               <div class="post-links d-flex mt-1 align-items-center gap-3 text-xs">
-                <a href="javascript:void(0)" class="p-0 text-decoration-none d-flex align-items-center"
-                   [class.text-success]="reply.isReactedByMe === true"
-                   (click)="react(reply, true)">
-                   <i class="bi bi-arrow-up-circle me-1"></i> <span class="fw-medium">{{ reply.likeCount || 0 }}</span>
-                </a>
+                <span class="d-flex align-items-center">
+                  <a href="javascript:void(0)" class="p-0 text-decoration-none d-flex align-items-center"
+                     title="Like" aria-label="Like"
+                     [class.text-success]="reply.isReactedByMe === true"
+                     (click)="react(reply, true)">
+                     <i class="bi bi-arrow-up-circle"></i>
+                  </a>
+                  <app-like-count type="comment" [targetId]="reply.commentId" [count]="reply.likeCount"></app-like-count>
+                </span>
                 <a href="javascript:void(0)" class="p-0 text-decoration-none d-flex align-items-center"
                    [class.text-danger]="reply.isReactedByMe === false"
                    (click)="react(reply, false)">

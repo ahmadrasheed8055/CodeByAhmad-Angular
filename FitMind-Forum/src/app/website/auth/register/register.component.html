@@ -26,8 +26,13 @@
 
                 <!-- Min Length Validation -->
                 <span class="text-danger small mx-1 mt-1 d-block"
-                  *ngIf="appForm.controls['userName'].errors?.['minlength'] && appForm.controls['userName'].touched">
+                  *ngIf="appForm.controls['userName'].errors?.['pattern'] && appForm.controls['userName'].touched">
                   Username must be at least 3 characters long.
+                </span>
+
+                <span class="text-danger small mx-1 mt-1 d-block"
+                  *ngIf="appForm.controls['userName'].errors?.['maxlength'] && appForm.controls['userName'].touched">
+                  Username can be at most 50 characters long.
                 </span>
               </div>
 
@@ -86,8 +91,8 @@
 
               <!-- Submit Button -->
               <div class="mb-4">
-                <button type="submit" class="w-100 btn btn-mint py-2 font-weight-bold rounded-pill" [disabled]="appForm.invalid">
-                  Create Account
+                <button type="submit" class="w-100 btn btn-mint py-2 font-weight-bold rounded-pill" [disabled]="appForm.invalid || isSubmitting">
+                  {{ isSubmitting ? 'Creating account...' : 'Create Account' }}
                 </button>
               </div>
               <div *ngIf="successMessage" class="alert alert-success py-2 small mt-3">{{ successMessage }}</div>

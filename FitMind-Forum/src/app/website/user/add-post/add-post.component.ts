@@ -23,12 +23,13 @@ import { GetDraftedPostDTO } from '../../../Model/GetDraftedPostDTO';
 import { UpdatePostDTO } from '../../../Model/UpdatePostDTO';
 import { Router } from '@angular/router';
 import { PostReactionsDTO } from '../../../Model/AddPostReaction';
+import { MentionListComponent } from '../../../Shared/components/mentions/mention-list.component';
 import { ListItemSkeletonComponent } from '../../../Shared/skeleton';
 // import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-add-post',
-  imports: [ReactiveFormsModule, NgSelectModule, CommonModule, ListItemSkeletonComponent],
+  imports: [ReactiveFormsModule, NgSelectModule, CommonModule, ListItemSkeletonComponent, MentionListComponent],
   templateUrl: './add-post.component.html',
   styleUrl: './add-post.component.css',
 })

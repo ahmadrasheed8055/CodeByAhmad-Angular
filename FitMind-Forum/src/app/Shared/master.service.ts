@@ -22,6 +22,7 @@ import { UpdatePostDTO } from '../Model/UpdatePostDTO';
 import { GetUserPostsDTO } from '../Model/GetUserPosts';
 import { GetAllPostsDTO } from '../Model/GetAllPostsDTO';
 import { PostReactionsDTO } from '../Model/AddPostReaction';
+import { Liker } from '../Model/Liker';
 import { GetPostReactionsCount } from '../Model/GetPostReactionsCount';
 import {
   CommentReactionDTO,
@@ -29,6 +30,14 @@ import {
   PostComments,
 } from '../Model/commentDTO';
 import { CreatePollDTO, VotePollDTO, PollDTO } from '../Model/PollDTO';
+
+export interface FeedHeadItem {
+  postId: number;
+  userId: number;
+  updatedAt: string | null;
+  isPoll: boolean;
+  userImage: string | null;
+}
 
 @Injectable({
   providedIn: 'root',
@@ -340,6 +349,10 @@ export class MasterService {
     return this.http.get<GetAllPostsDTO[]>(url, options);
   }
 
+  getFeedHead(): Observable<FeedHeadItem[]> {
+    return this.http.get<FeedHeadItem[]>(`${this.API_URL}Post/feed-head`, { headers: { 'x-skip-loader': 'true' } });
+  }
+
   // ============ Save Post =================
   savePost(userId: number, postId: number) {
     return this.http.post(`${this.API_URL}Post/savePost/${userId}/${postId}`, {});
@@ -499,7 +512,26 @@ export class MasterService {
     return this.http.delete(`${this.API_URL}Notifications/${id}`);
   }
 
+  //=================Mentions==================
+  getMentionSuggestions(q: string): Observable<any[]> {
+    return this.http.get<any[]>(`${this.API_URL}AppUsers/mention-suggestions`, { params: { q } });
+  }
+
+  getUserIdByHandle(handle: string): Observable<{ id: number }> {
+    return this.http.get<{ id: number }>(`${this.API_URL}AppUsers/by-handle/${encodeURIComponent(handle)}`);
+  }
+
   //=================Follow API==================
+  getProfileList(userId: number, list: 'followers' | 'following' | 'liked-posts'): Observable<any[]> {
+    return this.http.get<any[]>(`${this.API_URL}AppUsers/${userId}/${list}`);
+  }
+
+  //=================Who liked a post or comment==================
+  getLikers(type: 'post' | 'comment', id: number): Observable<Liker[]> {
+    const path = type === 'post' ? `PostReactions/likers/${id}` : `comments/${id}/likers`;
+    return this.http.get<Liker[]>(this.API_URL + path);
+  }
+
   followUser(userId: number): Observable<any> {
     return this.http.post(`${this.API_URL}AppUsers/follow/${userId}`, {});
   }

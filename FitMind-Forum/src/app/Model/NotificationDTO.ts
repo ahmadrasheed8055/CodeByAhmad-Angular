@@ -2,7 +2,7 @@
 
 export interface NotificationItem {
   id: string;
-  type: 'post' | 'poll' | 'reaction' | 'comment' | 'follow';
+  type: 'post' | 'poll' | 'reaction' | 'comment' | 'follow' | 'mention';
   title: string;
   message: string;
   userName: string;
@@ -10,5 +10,6 @@ export interface NotificationItem {
   timestamp: Date;
   isRead: boolean;
   targetId?: number;
+  postAuthorId?: number;
   isFollowingActor?: boolean;
 }

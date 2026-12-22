@@ -25,7 +25,7 @@ export class EmailVarificationComponent implements OnInit {
   successMessage: string | null = null;
   emailSentingFormButton: string = 'Send Email';
   countDown: number = 0;
-  emailPattern: string = '^[a-zA-Z0-9._%+-]+@gmail.com$';
+  emailPattern: string = '^[a-zA-Z0-9._%+-]+@gmail\\.com$';
 
   service = inject(MasterService);
 

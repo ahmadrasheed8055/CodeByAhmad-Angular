@@ -47,7 +47,8 @@ export const emailTokenGuardGuard: CanActivateFn = (
       // debugger;
       console.log(error);
       if (error.status == 404) {
-        router.navigate(['/error'], { queryParams: { status: 404 } });
+        // Unknown or already used link: show "Invalid or Expired Link", not "Page Not Found"
+        router.navigate(['/error'], { queryParams: { status: 400 } });
         return of(false);
       } else if (error.status == 500) {
         router.navigate(['/error'], { queryParams: { status: 500 } });
@@ -57,7 +58,7 @@ export const emailTokenGuardGuard: CanActivateFn = (
         return of(false);
       } else {
         router.navigate(['/error'], {
-          queryParams: { message: error.error.message },
+          queryParams: { message: error.error?.message },
         });
         return of(false);
       }

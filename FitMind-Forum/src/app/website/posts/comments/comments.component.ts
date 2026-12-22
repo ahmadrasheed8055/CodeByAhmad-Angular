@@ -28,12 +28,13 @@ import {
   PostComment,
   AddCommentRequest
 } from '../../../Model/comment.interface';
+import { LikeCountComponent } from '../../../Shared/components/like-count/like-count.component';
 import { CommentSkeletonComponent } from '../../../Shared/skeleton';
 
 @Component({
   selector: 'app-comments',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, CommentSkeletonComponent],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, CommentSkeletonComponent, LikeCountComponent],
   templateUrl: './comments.component.html',
   styleUrls: ['./comments.component.css'],
 })

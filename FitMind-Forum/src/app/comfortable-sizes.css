@@ -1,0 +1,62 @@
+/* Readable sizes at 100% browser zoom. Most of the site is sized in rem, so
+   raising the root size lifts text and spacing together; the rules below cover
+   the controls that were fixed in px or were too small to begin with. */
+
+@media (min-width: 992px) {
+  :root { font-size: 18px; }
+  :root body { font-size: 17px; }
+}
+
+/* ---------- Buttons ---------- */
+:root body .btn { font-size: 1rem; }
+:root body .btn.btn-sm { font-size: 0.9rem; min-height: 38px; }
+:root body .btn.btn-xs { font-size: 0.85rem !important; min-height: 34px; padding: 5px 14px !important; }
+:root body .btn.btn-sm:not(.d-flex):not(.d-inline-flex):not(.d-none) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+:root body .btn.filter-pill,
+:root body .btn.filter-tab-btn { min-height: 40px; font-size: 0.9rem; }
+:root body .post-footer-action-btn { min-height: 42px; }
+:root body .send-icon-btn { width: 38px; height: 38px; }
+:root body .action-strip-item-btn { width: 42px; height: 42px; font-size: 1.3rem; }
+:root body .action-strip-item-btn i { font-size: 1.3rem; }
+
+/* ---------- Header and side rail ---------- */
+@media (min-width: 992px) {
+  :root body .header-search-input { height: 42px; width: 320px; font-size: 1rem; }
+  :root body .header-search-input:focus { width: 340px; }
+  :root body .header-action-btn { width: 42px; height: 42px; }
+  :root body .header-action-btn i { font-size: 1.25rem; }
+  :root body .header-avatar { width: 38px; height: 38px; }
+  :root body .rail-icon-btn i { font-size: 1.3rem; }
+}
+
+/* ---------- Small labels ---------- */
+:root body .badge.post-cat-badge,
+:root body .badge-trainer-mini,
+:root body .badge-trainer,
+:root body .poll-badge,
+:root body .spotlight-tag { font-size: 0.78rem; }
+:root body .header-red-badge { font-size: 0.68rem; }
+:root body .fs-8 { font-size: 0.88rem; }
+:root body .btn.fs-8 { font-size: 0.9rem !important; }
+
+/* ---------- Avatars in lists ---------- */
+:root body .suggestion-avatar { width: 44px; height: 44px; }
+
+/* ---------- Admin tables ---------- */
+:root .admin-layout-root [class*="btn-action-"] { font-size: 0.8rem; min-height: 34px; }
+
+/* The right column sticks while the feed scrolls. On short screens it is taller
+   than the window, so let it scroll itself; the end padding clears the chatbot button. */
+@media (min-width: 992px) {
+  :root body .fitjoin-right-sidebar > * { flex-shrink: 0; }
+  :root body .fitjoin-right-sidebar {
+    max-height: calc(100vh - 86px);
+    overflow-y: auto;
+    padding-bottom: 72px;
+    scrollbar-width: thin;
+  }
+}
