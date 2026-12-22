@@ -102,9 +102,24 @@
       <div class="header-right-cluster d-flex align-items-center gap-2 gap-sm-3">
 
         <!-- Search Box & Trigger -->
-        <div class="header-search-wrapper position-relative">
+        <button type="button"
+                class="btn header-action-btn d-md-none"
+                (click)="openMobileSearch(searchInput)"
+                title="Search"
+                aria-label="Open search">
+          <i class="bi bi-search fs-5"></i>
+        </button>
+        <div class="header-search-wrapper" [class.mobile-open]="isMobileSearchOpen">
+          <button type="button"
+                  class="btn header-action-btn flex-shrink-0 d-md-none"
+                  (click)="isMobileSearchOpen = false"
+                  title="Close search"
+                  aria-label="Close search">
+            <i class="bi bi-arrow-left fs-5"></i>
+          </button>
           <form class="rounded position-relative" (submit)="onSearchSubmit($event)">
-            <input class="header-search-input" 
+            <input #searchInput
+                   class="header-search-input" 
                    type="search" 
                    placeholder="Search..." 
                    aria-label="Search" 
@@ -195,7 +210,7 @@
         <span class="header-divider d-none d-sm-block"></span>
 
         <!-- AI Assistant / Chat Icon Button -->
-        <button class="btn header-action-btn" (click)="toggleChatbot()" title="Chat with FitMind AI">
+        <button class="btn header-action-btn d-none d-sm-flex" (click)="toggleChatbot()" title="Chat with FitMind AI">
           <i class="bi bi-chat-dots-fill fs-5"></i>
         </button>
 

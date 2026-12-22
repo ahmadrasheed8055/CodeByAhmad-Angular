@@ -4,20 +4,20 @@
     <div class="hero-content">
       <div class="hero-badge">
         <span class="live-pulse"></span>
-        <span>FitJoin Core Administrator</span>
+        <span>FitJoin Admin</span>
       </div>
-      <h1 class="hero-title">Executive Control Center</h1>
-      <p class="hero-subtitle">Real-time forum telemetry, content moderation, and SQL Server diagnostics.</p>
+      <h1 class="hero-title">Dashboard</h1>
+      <p class="hero-subtitle">Members, content and reports at a glance.</p>
     </div>
 
     <div class="hero-actions">
       <div class="refresh-indicator">
-        <span class="text-muted">Last synced:</span>
+        <span class="text-muted">Updated:</span>
         <span class="time-stamp">{{ lastRefreshedAt | date:'mediumTime' }}</span>
       </div>
       <button class="btn-hero-refresh" (click)="loadDashboard()" [disabled]="isLoading">
         <i class="bi" [ngClass]="isLoading ? 'bi-arrow-repeat spin-icon' : 'bi-arrow-clockwise'"></i>
-        <span>{{ isLoading ? 'Syncing...' : 'Sync Telemetry' }}</span>
+        <span>{{ isLoading ? 'Refreshing...' : 'Refresh' }}</span>
       </button>
     </div>
   </section>
@@ -25,7 +25,7 @@
   <!-- Loading State -->
   <div *ngIf="isLoading && !summary" class="loading-container">
     <div class="loading-spinner"></div>
-    <p>Connecting to FitMindDB & aggregating live metrics...</p>
+    <p>Loading dashboard...</p>
   </div>
 
   <div *ngIf="summary" class="dashboard-body">
@@ -94,7 +94,7 @@
         <div class="db-title-group">
           <i class="bi bi-database-fill-check text-mint"></i>
           <div>
-            <h3 class="db-title">Live Database Diagnostics</h3>
+            <h3 class="db-title">Database Status</h3>
             <span class="db-subtitle">{{ liveDb.databaseName }} &bull; Microsoft SQL Server</span>
           </div>
         </div>
@@ -118,7 +118,7 @@
           <span class="telemetry-value">{{ liveDb.serverTime | date:'HH:mm:ss' }} UTC</span>
         </div>
         <div class="telemetry-item">
-          <span class="telemetry-label">Security Whitelist</span>
+          <span class="telemetry-label">Admin Accounts</span>
           <span class="telemetry-value text-mint">{{ summary.totalAdmins || 2 }} Admins Active</span>
         </div>
       </div>
@@ -130,7 +130,7 @@
         <div class="tabs-nav">
           <button class="tab-btn" [class.active]="activeTab === 'timeline'" (click)="setTab('timeline')">
             <i class="bi bi-clock-history"></i>
-            <span>Recent Activity Timeline</span>
+            <span>Activity</span>
           </button>
 
           <button class="tab-btn" [class.active]="activeTab === 'posts'" (click)="setTab('posts')">
@@ -145,7 +145,7 @@
 
           <button class="tab-btn" [class.active]="activeTab === 'dbLogs'" (click)="setTab('dbLogs')">
             <i class="bi bi-journal-code"></i>
-            <span>Real-time Store Logs & History</span>
+            <span>Activity Log</span>
           </button>
         </div>
       </div>
@@ -256,9 +256,9 @@
           <div class="log-console-header">
             <div class="console-title">
               <i class="bi bi-terminal-fill"></i>
-              <span>Live FitMindDB Audit Stream</span>
+              <span>Recent records</span>
             </div>
-            <span class="badge-live-stream">STREAMING</span>
+            
           </div>
 
           <div class="console-body">
@@ -270,7 +270,7 @@
             <div class="log-row">
               <span class="log-ts">[{{ liveDb.serverTime | date:'HH:mm:ss' }}]</span>
               <span class="log-type auth">[AUTH]</span>
-              <span class="log-msg">Google OAuth 2.0 Identity Token accepted for admin session.</span>
+              <span class="log-msg">Admin signed in with Google.</span>
             </div>
             <div class="log-row" *ngFor="let r of recentActivity?.reports">
               <span class="log-ts">[{{ r.createdAt | date:'HH:mm:ss' }}]</span>

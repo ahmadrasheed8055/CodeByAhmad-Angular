@@ -279,3 +279,41 @@
   align-items: center;
   justify-content: center;
 }
+
+/* Phones: let the author block shrink instead of pushing Follow off the card */
+@media (max-width: 575.98px) {
+  .card-header {
+    padding: 16px 16px 8px !important;
+  }
+
+  .media-head {
+    margin-right: 0 !important;
+  }
+
+  .media-body {
+    min-width: 0;
+  }
+
+  .post-cat-badge {
+    white-space: normal;
+    text-align: left;
+  }
+
+  .card-header .btn {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .poll-result-pill {
+    padding: 0.7rem 1rem;
+  }
+
+  .option-letter {
+    flex-shrink: 0;
+  }
+
+  .delete-confirm-overlay {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+}

@@ -1,3 +1,4 @@
+@import './app/admin/admin-theme.css';
 
 
 /* ------------------------------------------------------------------- */
@@ -6147,4 +6148,50 @@ select.form-select option,
   color: #ffffff !important;
 }
 
+/* ==============================================
+   Responsive: shared cards (Phones)
+   ============================================== */
+@media (max-width: 575.98px) {
+  .card-body {
+    padding: 16px !important;
+  }
 
+  /* Poll cards bring their own padding */
+  .card-body.p-0 {
+    padding: 0 !important;
+  }
+}
+
+/* ==============================================
+   Responsive: admin list pages
+   (users, posts, reports, categories, polls, admins share these classes)
+   ============================================== */
+@media (max-width: 767.98px) {
+  .admin-layout-root .admin-content-stage .toolbar-wrapper {
+    padding: 14px;
+  }
+
+  .admin-layout-root .admin-content-stage .search-box {
+    flex: 1 1 100%;
+    min-width: 0;
+    max-width: none;
+  }
+
+  .admin-layout-root .admin-content-stage .filter-actions {
+    width: 100%;
+  }
+
+  .admin-layout-root .admin-content-stage .admin-select {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  /* Scroll wide tables sideways instead of crushing their columns */
+  .admin-layout-root .admin-content-stage .admin-data-table {
+    min-width: 760px;
+  }
+
+  .admin-layout-root .admin-content-stage .pagination-footer {
+    flex-direction: column;
+  }
+}

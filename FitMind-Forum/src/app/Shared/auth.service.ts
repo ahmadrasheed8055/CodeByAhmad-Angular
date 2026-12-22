@@ -1,4 +1,4 @@
-import { toImageSrc } from './image-src';
+import { markUserPhotoChanged, toImageSrc } from './image-src';
 import { inject, Injectable } from '@angular/core';
 import {
   AppUser,
@@ -161,75 +161,91 @@ export class AuthService {
   }
 
   private getAppUserPhotos(userId: number): void {
-    const currentPhotos = this.appUserPhotos.value || new AppUserPhotos();
-    const photosObj = { ...currentPhotos };
-
     this.masterServices.getProfilePicture(userId).subscribe({
-      next: (image) => {
-        if (image) {
-          photosObj.profilePhoto = toImageSrc(image as any);
-          sessionStorage.setItem('cached_profile_photo', photosObj.profilePhoto);
-          this.updateAppUserPhotos(photosObj);
-        }
+      next: (image) => this.setPhotos({ profilePhoto: toImageSrc(image as any) }),
+      error: (err) => {
+        // 404 means the user has no photo, so drop any old cached one
+        if (err.status === 404) this.setPhotos({ profilePhoto: '' });
+        else console.error('Error fetching profile photo:', err);
       },
-      error: (err) => console.error('Error fetching profile photo:', err),
     });
 
     this.masterServices.getBackgroundPicture(userId).subscribe({
-      next: (image) => {
-        if (image) {
-          photosObj.backgroundPhoto = toImageSrc(image as any);
-          sessionStorage.setItem('cached_bg_photo', photosObj.backgroundPhoto);
-          this.updateAppUserPhotos(photosObj);
-        }
-      },
+      next: (image) => this.setPhotos({ backgroundPhoto: toImageSrc(image as any) }),
       error: (err) => console.error('Error fetching background photo:', err),
     });
   }
 
-  private updateAppUserPhotos(photos: AppUserPhotos): void {
+  /** Updates one or both photos everywhere they are shown, and in the session cache. */
+  private setPhotos(changes: Partial<AppUserPhotos>): void {
+    const photos = { ...(this.appUserPhotos.value || new AppUserPhotos()), ...changes };
     this.appUserPhotos.next(photos);
+    this.cachePhoto('cached_profile_photo', photos.profilePhoto);
+    this.cachePhoto('cached_bg_photo', photos.backgroundPhoto);
   }
 
-  updateProfilePhoto(userId: number) {
-    this.masterServices.getProfilePicture(userId).subscribe(
-      (image) => {
-        if (image) {
-          // Get current state of photos
-          const currentPhotos = this.appUserPhotos.value || new AppUserPhotos();
-
-          // Update only the profile photo while keeping the background photo unchanged
-          const updatedPhotos: AppUserPhotos = {
-            ...currentPhotos,
-            profilePhoto: toImageSrc(image as any),
-          };
-
-          // Push updated object to BehaviorSubject
-          this.appUserPhotos.next(updatedPhotos);
-        }
-      },
-      (error) => console.log(error)
-    );
+  private cachePhoto(key: string, photo: string): void {
+    sessionStorage.removeItem(key);
+    if (!photo) return;
+    try {
+      sessionStorage.setItem(key, photo);
+    } catch {
+      // Too big for session storage: it is fetched again on the next load
+    }
   }
 
-  updateBackgroundPhoto(userId: number) {
-    this.masterServices.getBackgroundPicture(userId).subscribe(
-      (image) => {
-        const currentObj = this.appUserPhotos.value || new AppUserPhotos();
+  /**
+   * Checks and uploads a new profile or cover photo. The new photo shows straight away,
+   * and the old one comes back if the upload fails.
+   */
+  changePhoto(kind: 'profilePhoto' | 'backgroundPhoto', input: HTMLInputElement): void {
+    const file = input.files?.[0];
+    input.value = ''; // so picking the same file again still counts as a change
+    const userId = this.userIdExists();
+    if (!file || !userId) return;
 
-        const updateObj: AppUserPhotos = {
-          ...currentObj,
-          backgroundPhoto: toImageSrc(image as any),
-        };
+    if (!['image/jpeg', 'image/png'].includes(file.type)) {
+      this.snackBarService.showError('Only JPG or PNG images are allowed');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      this.snackBarService.showError('Image must be smaller than 5MB');
+      return;
+    }
 
-        this.updateAppUserPhotos(updateObj);
+    const reader = new FileReader();
+    reader.onerror = () => this.snackBarService.showError('Could not read this image');
+    reader.onload = () => {
+      const newPhoto = reader.result as string;
+      const oldPhoto = this.appUserPhotos.value?.[kind] || '';
+      this.setPhotos({ [kind]: newPhoto });
 
-        return;
-      },
-      (error) => {
-        console.log(error);
-      }
-    );
+      const formData = new FormData();
+      formData.append('file', file);
+      const isProfile = kind === 'profilePhoto';
+      const upload$ = isProfile
+        ? this.masterServices.uploadProfilePicture(formData, userId)
+        : this.masterServices.uploadBackgroundPicture(formData, userId);
+
+      upload$.subscribe({
+        next: () => {
+          if (isProfile) markUserPhotoChanged(userId);
+          this.snackBarService.showSuccess(isProfile ? 'Profile photo updated' : 'Cover photo updated');
+        },
+        error: (err) => {
+          // Leave it alone if another photo was picked, or the user logged out, meanwhile
+          if (this.appUserPhotos.value?.[kind] === newPhoto) this.setPhotos({ [kind]: oldPhoto });
+          this.snackBarService.showError(err.error?.message || 'Could not upload the image. Please try again.');
+        },
+      });
+    };
+    reader.readAsDataURL(file);
+  }
+
+  /** Call after a photo has been deleted on the server. */
+  clearPhoto(kind: 'profilePhoto' | 'backgroundPhoto'): void {
+    this.setPhotos({ [kind]: '' });
+    if (kind === 'profilePhoto') markUserPhotoChanged(this.userIdExists());
   }
 
   //=============ENCRYPT USER ID ===========

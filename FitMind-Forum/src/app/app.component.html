@@ -15,7 +15,7 @@
   </button>
 
   <!-- Chatbot Widget Floating Assistant -->
-  <app-chatbot-widget></app-chatbot-widget>
+  <app-chatbot-widget *ngIf="!isAdminPage"></app-chatbot-widget>
 
   <!-- Root-level Global Auth Modals -->
   <app-login></app-login>

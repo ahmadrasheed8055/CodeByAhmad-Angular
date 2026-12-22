@@ -60,7 +60,7 @@ export class AdminLoginComponent implements OnInit, AfterViewInit {
                 text: 'signin_with',
                 shape: 'rectangular',
                 logo_alignment: 'left',
-                width: 320
+                width: Math.min(320, window.innerWidth - 54)
               }
             );
           }

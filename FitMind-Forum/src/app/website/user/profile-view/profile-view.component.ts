@@ -255,6 +255,7 @@ export class ProfileViewComponent {
         }
 
         // Fetch the user's profile info
+        this.userPhotos = new AppUserPhotos(); // don't carry over the last profile's photos
         this.isProfileLoading = true;
         this.masterService.getAppUser(this.profileUserId).subscribe({
           next: (user: PublicAppUserDTO) => {
@@ -268,15 +269,7 @@ export class ProfileViewComponent {
             // Also need to fetch background and profile photos using existing APIs
             this.masterService.getProfilePicture(this.profileUserId).subscribe({
               next: (pic: any) => {
-                if (pic && typeof pic === 'string' && pic.length > 50) {
-                  let photoUrl = pic.startsWith('data:') ? pic : `data:image/jpeg;base64,${pic}`;
-                  if (pic.includes('<svg') || pic.startsWith('PHN2Zy')) {
-                    photoUrl = pic.startsWith('<svg') 
-                      ? `data:image/svg+xml;utf8,${encodeURIComponent(pic)}`
-                      : `data:image/svg+xml;base64,${pic}`;
-                  }
-                  this.userPhotos = { ...this.userPhotos, profilePhoto: photoUrl };
-                }
+                if (pic) this.userPhotos = { ...this.userPhotos, profilePhoto: toImageSrc(pic) };
               },
               error: () => {}
             });
@@ -291,6 +284,15 @@ export class ProfileViewComponent {
             this.router.navigate(['/error'], { queryParams: { status: 404 } });
           }
         });
+      })
+    );
+
+    // On your own profile, show a newly picked photo or cover straight away
+    this.subscriptions.add(
+      this.authService.appUserPhotos$.subscribe(photos => {
+        if (!photos || this.profileUserId !== this.authService.userIdExists()) return;
+        const defaultPhoto = this.user.role === 'Trainer' ? getTrainerAvatar(this.user.username, this.user.id) : '';
+        this.userPhotos = { ...photos, profilePhoto: photos.profilePhoto || defaultPhoto };
       })
     );
 
@@ -799,52 +801,12 @@ export class ProfileViewComponent {
     return imageValue && typeof imageValue === 'string';
   }
 
-  onUploadProfilePhoto(event: any): void {
-    const file = event.target.files[0];
-    if (!file) return;
-
-    const allowedTypes = ['image/jpeg', 'image/png', 'image/jpg'];
-    if (!allowedTypes.includes(file.type)) {
-      this.snackBar.showError('Only JPEG, PNG, or JPG files are allowed');
-      return;
-    }
-
-    const formData = new FormData();
-    formData.append('file', file);
-
-    this.masterService.uploadProfilePicture(formData, this.user.id).subscribe({
-      next: () => {
-        this.snackBar.showSuccess('Profile picture updated successfully!');
-        this.authService.updateProfilePhoto(this.user.id);
-      },
-      error: () => {
-        this.snackBar.showError('Error uploading profile picture');
-      }
-    });
+  onUploadProfilePhoto(event: Event): void {
+    this.authService.changePhoto('profilePhoto', event.target as HTMLInputElement);
   }
 
-  onUploadBackgroundPhoto(event: any): void {
-    const file = event.target.files[0];
-    if (!file) return;
-
-    const allowedTypes = ['image/jpeg', 'image/png', 'image/jpg'];
-    if (!allowedTypes.includes(file.type)) {
-      this.snackBar.showError('Only JPEG, PNG, or JPG files are allowed');
-      return;
-    }
-
-    const formData = new FormData();
-    formData.append('file', file);
-
-    this.masterService.uploadBackgroundPicture(formData, this.user.id).subscribe({
-      next: () => {
-        this.snackBar.showSuccess('Background cover updated successfully!');
-        this.authService.updateBackgroundPhoto(this.user.id);
-      },
-      error: () => {
-        this.snackBar.showError('Error uploading background cover');
-      }
-    });
+  onUploadBackgroundPhoto(event: Event): void {
+    this.authService.changePhoto('backgroundPhoto', event.target as HTMLInputElement);
   }
 
   toggleFollowUser() {

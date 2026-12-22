@@ -17,7 +17,7 @@ import { getTrainerAvatar } from '../../Shared/trainer-avatars';
 })
 export class ChatbotWidgetComponent implements OnInit, OnDestroy, AfterViewChecked {
   isOpen: boolean = false;
-  isExpanded: boolean = true;
+  isExpanded: boolean = false;
   isTyping: boolean = false;
   userMessage: string = '';
   hasUnread: boolean = true;
@@ -67,16 +67,16 @@ export class ChatbotWidgetComponent implements OnInit, OnDestroy, AfterViewCheck
     {
       id: '1',
       sender: 'bot',
-      text: "👋 Hi there! I'm your FitMind AI Assistant. How can I help you with your fitness goals or community questions today?",
+      text: "Hi there! I'm your FitMind AI Assistant. How can I help you with your fitness goals or community questions today?",
       timestamp: new Date()
     }
   ];
 
   quickPrompts: string[] = [
-    '🏋️ Workout Advice',
-    '🥗 Diet & Nutrition',
-    '❓ How to create a Poll?',
-    '💡 Community Guidelines'
+    'Workout advice',
+    'Diet & nutrition',
+    'How do I create a poll?',
+    'Suggest a trainer'
   ];
 
   @ViewChild('scrollContainer') private scrollContainer!: ElementRef;

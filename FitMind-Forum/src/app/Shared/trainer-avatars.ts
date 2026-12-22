@@ -211,6 +211,8 @@ export const TRAINER_AVATARS: Record<string, string> = {
  * Falls back to a deterministic themed SVG avatar based on name if not in the 10 preset list.
  */
 export function getTrainerAvatar(username?: string, fallbackId?: number): string {
+  if (fallbackId) return `http://localhost:5177/api/images/user/${fallbackId}`;
+
   if (!username) return 'img/avatar/default.png';
   
   if (TRAINER_AVATARS[username]) {

@@ -1,12 +1,13 @@
 import { ImageSrcPipe } from '../../Shared/image-src';
 /* CodeByAhmad - FitMind Forum Standard Professional Module */
 
-import { Component, inject, OnInit, PLATFORM_ID } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnInit, PLATFORM_ID } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { Router, RouterModule } from '@angular/router';
+import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { debounceTime, distinctUntilChanged, switchMap, filter, catchError } from 'rxjs/operators';
 import { of } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthService } from '../../Shared/auth.service';
 import { AppUser, AppUserPhotos, PublicAppUserDTO } from '../../Model/AppUsers';
 import { MasterService } from '../../Shared/master.service';
@@ -44,10 +45,12 @@ export class NavbarComponent implements OnInit {
   notificationService = inject(NotificationService);
   chatbotService = inject(ChatbotService);
   private platformId = inject(PLATFORM_ID);
+  private cdr = inject(ChangeDetectorRef);
 
   isDarkMode: boolean = false;
   isSidebarCollapsed: boolean = false;
   isSidebarExpanded: boolean = false;
+  isMobileSearchOpen: boolean = false;
   notifications: NotificationItem[] = [];
   unreadCount: number = 0;
   activeNotifTab: 'all' | 'following' | 'messages' = 'all';
@@ -70,6 +73,13 @@ export class NavbarComponent implements OnInit {
   toggleSidebar() {
     this.isSidebarExpanded = !this.isSidebarExpanded;
     this.isSidebarCollapsed = !this.isSidebarCollapsed;
+  }
+
+  openMobileSearch(input: HTMLInputElement) {
+    this.isMobileSearchOpen = true;
+    // Reveal the input now: iOS only opens the keyboard if focus happens inside the tap itself
+    this.cdr.detectChanges();
+    input.focus();
   }
 
   toggleChatbot() {
@@ -173,6 +183,17 @@ export class NavbarComponent implements OnInit {
 
   constructor() {
     this.user = new PublicAppUserDTO();
+
+    // On small screens the sidebar and search are overlays, so close them after navigating
+    this.router.events.pipe(
+      filter((event) => event instanceof NavigationEnd),
+      takeUntilDestroyed()
+    ).subscribe(() => {
+      this.isMobileSearchOpen = false;
+      if (this.isSidebarExpanded && isPlatformBrowser(this.platformId) && window.innerWidth < 992) {
+        this.toggleSidebar();
+      }
+    });
   }
 
   logout() {

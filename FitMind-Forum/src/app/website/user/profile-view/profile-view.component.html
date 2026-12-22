@@ -14,14 +14,15 @@
       <!-- Attached Cover Banner Header -->
       <div class="profile-banner position-relative w-100"
            [ngClass]="{'default-banner-gradient': !userPhotos.backgroundPhoto || userPhotos.backgroundPhoto === 'data:image/jpeg;base64,null'}"
-           [style.backgroundImage]="(userPhotos.backgroundPhoto && userPhotos.backgroundPhoto !== 'data:image/jpeg;base64,null') ? 'url(' + userPhotos.backgroundPhoto + ')' : null"
-           (click)="userPhotos.backgroundPhoto ? openFullImageModal(userPhotos.backgroundPhoto) : null" 
-           [style.cursor]="userPhotos.backgroundPhoto ? 'pointer' : 'default'"
-           data-bs-toggle="modal" [attr.data-bs-target]="userPhotos.backgroundPhoto ? '#showFullImageModal' : null">
+           [style.backgroundImage]="(userPhotos.backgroundPhoto && userPhotos.backgroundPhoto !== 'data:image/jpeg;base64,null') ? 'url(' + userPhotos.backgroundPhoto + ')' : null">
+        <!-- Opens the full image. Kept beside the edit button, not around it: Bootstrap would open the viewer on edit clicks too -->
+        <div *ngIf="userPhotos.backgroundPhoto" class="position-absolute top-0 start-0 w-100 h-100" style="cursor: pointer;"
+             (click)="openFullImageModal(userPhotos.backgroundPhoto)"
+             data-bs-toggle="modal" data-bs-target="#showFullImageModal"></div>
         
-        <input #bgCoverInput type="file" (change)="onUploadBackgroundPhoto($event)" hidden>
+        <input #bgCoverInput type="file" accept="image/jpeg,image/png" (change)="onUploadBackgroundPhoto($event)" hidden>
         <button *ngIf="user && userId === user.id" 
-                (click)="$event.stopPropagation(); bgCoverInput.click()" 
+                (click)="bgCoverInput.click()" 
                 class="btn btn-edit-banner position-absolute bottom-0 end-0 m-3 shadow" 
                 title="Edit Cover Photo">
           <i class="bi bi-camera-fill me-1"></i> Edit Cover
@@ -32,20 +33,20 @@
       <div class="card-body p-4 p-md-5 pt-3">
         
         <!-- A. VIEW MODE -->
-        <div *ngIf="!isEditingProfile" class="row align-items-center g-4">
+        <div *ngIf="!isEditingProfile" class="row align-items-start g-4">
           
           <!-- Left: Large Circular Avatar -->
           <div class="col-12 col-md-auto text-center text-md-start">
-            <div class="profile-avatar-wrapper position-relative mx-auto mx-md-0"
-                 (click)="userPhotos.profilePhoto ? openFullImageModal(userPhotos.profilePhoto) : null"
-                 [style.cursor]="userPhotos.profilePhoto ? 'pointer' : 'default'"
-                 data-bs-toggle="modal" [attr.data-bs-target]="userPhotos.profilePhoto ? '#showFullImageModal' : null">
+            <div class="profile-avatar-wrapper position-relative mx-auto mx-md-0">
               
               <img *ngIf="userPhotos.profilePhoto && userPhotos.profilePhoto !== 'data:image/jpeg;base64,null'" 
                    [src]="userPhotos.profilePhoto" 
                    (error)="onAvatarError()"
                    [alt]="user.username || 'Profile Photo'" 
-                   class="profile-avatar-img rounded-circle shadow">
+                   class="profile-avatar-img rounded-circle shadow"
+                   style="cursor: pointer;"
+                   (click)="openFullImageModal(userPhotos.profilePhoto)"
+                   data-bs-toggle="modal" data-bs-target="#showFullImageModal">
               
               <div *ngIf="!userPhotos.profilePhoto || userPhotos.profilePhoto === 'data:image/jpeg;base64,null'" 
                    class="profile-avatar-default d-flex align-items-center justify-content-center rounded-circle shadow">
@@ -53,9 +54,9 @@
               </div>
 
               <!-- Upload Overlay for Profile Owner -->
-              <input #profilePhotoInput type="file" (change)="onUploadProfilePhoto($event)" hidden>
+              <input #profilePhotoInput type="file" accept="image/jpeg,image/png" (change)="onUploadProfilePhoto($event)" hidden>
               <button *ngIf="user && userId === user.id" 
-                      (click)="$event.stopPropagation(); profilePhotoInput.click()" 
+                      (click)="profilePhotoInput.click()" 
                       class="profile-avatar-upload-btn d-flex align-items-center justify-content-center" 
                       title="Change Profile Photo">
                 <i class="bi bi-camera-fill"></i>
@@ -106,9 +107,6 @@
                     <i class="bi me-1" [ngClass]="user.isFollowing ? 'bi-person-check-fill' : 'bi-person-plus-fill'"></i> 
                     {{ user.isFollowing ? 'Following' : 'Follow' }}
                   </button> 
-                  <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-2 fw-semibold" (click)="refreshProfileFeed()">
-                    <i class="bi bi-chat-left-text-fill me-1"></i> Message
-                  </button>
                   <div class="dropdown ms-1">
                     <button class="btn btn-sm btn-light rounded-circle shadow-sm d-flex align-items-center justify-content-center" type="button" data-bs-toggle="dropdown" style="width: 38px; height: 38px;">
                       <i class="bi bi-three-dots"></i>
@@ -138,10 +136,10 @@
             <div class="trainer-spotlight-card mb-3" *ngIf="user.role === 'Trainer'">
               <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
                 <div class="d-flex align-items-center gap-2 flex-wrap">
-                  <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-2 py-1 rounded-pill fw-bold">
+                  <span class="spotlight-tag spotlight-tag-main">
                     <i class="bi bi-bookmark-star-fill me-1"></i> {{ user.specializationCategoryName || 'Fitness Specialization' }}
                   </span>
-                  <span class="badge bg-secondary bg-opacity-10 text-secondary border px-2 py-1 rounded-pill" *ngIf="user.yearsOfExperience">
+                  <span class="spotlight-tag" *ngIf="user.yearsOfExperience">
                     <i class="bi bi-award-fill me-1"></i> {{ user.yearsOfExperience }}+ Years Experience
                   </span>
                 </div>
@@ -162,27 +160,27 @@
             <!-- Structured Metadata Information Grid (Matching Reference) -->
             <div class="profile-meta-grid mb-3">
               <div class="meta-item" *ngIf="user.joinedDate">
-                <span class="meta-label text-muted">Date registered:</span>
+                <span class="meta-label text-muted">Joined</span>
                 <span class="meta-value">{{ user.joinedDate | date:'d MMMM yyyy' }}</span>
               </div>
 
               <div class="meta-item" *ngIf="user.country || user.location">
-                <span class="meta-label text-muted">Country, city:</span>
+                <span class="meta-label text-muted">Location</span>
                 <span class="meta-value">{{ user.country ? (user.country + (user.location ? ', ' + user.location : '')) : user.location }}</span>
               </div>
 
               <div class="meta-item" *ngIf="user.email">
-                <span class="meta-label text-muted">E-mail:</span>
+                <span class="meta-label text-muted">Email</span>
                 <span class="meta-value">{{ user.email }}</span>
               </div>
 
               <div class="meta-item" *ngIf="user.phone">
-                <span class="meta-label text-muted">Phone:</span>
+                <span class="meta-label text-muted">Phone</span>
                 <span class="meta-value">{{ user.phone }}</span>
               </div>
 
-              <div class="meta-item w-100" *ngIf="user.bio">
-                <span class="meta-label text-muted">About:</span>
+              <div class="meta-item meta-item-wide" *ngIf="user.bio">
+                <span class="meta-label text-muted">About</span>
                 <span class="meta-value">{{ user.bio }}</span>
               </div>
             </div>
@@ -207,7 +205,7 @@
               </div>
 
               <!-- Stats Badges -->
-              <div class="d-flex align-items-center gap-3">
+              <div class="profile-stats-row d-flex align-items-center gap-3">
                 <div class="profile-stat-badge">
                   <span class="stat-num fw-bold">{{ user.followersCount || 0 }}</span>
                   <span class="stat-text text-muted fs-8">Followers</span>
@@ -386,7 +384,7 @@
         <h4 class="fw-bold mb-0">My Updates</h4>
 
         <!-- Feed Navigation Tabs & Reload Button -->
-        <div class="d-flex align-items-center gap-2">
+        <div class="feed-toolbar d-flex align-items-center gap-2">
           <div class="d-flex align-items-center gap-1 feed-tabs">
             <!-- Posts Tab -->
             <button type="button" 

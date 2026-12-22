@@ -48,10 +48,6 @@ export class ProfileSettingComponent implements OnInit {
   joinDate: string = '';
   user!: PublicAppUserDTO;
   userPhotos!: AppUserPhotos;
-  imageErrorMessage: string = '';
-  imageSuccessMessage: string = '';
-  bgImageSuccessMessage: string = '';
-  bgImageErrorMessage: string = '';
   profileForm!: FormGroup;
   passwordChangeForm!: FormGroup;
   isTaken: any = false;
@@ -154,71 +150,12 @@ export class ProfileSettingComponent implements OnInit {
     });
   }
 
-  onUpload(event: any) {
-    const file = event.target.files[0];
-    const formData = new FormData();
-    formData.append('file', file);
-
-    
-
-    if (!file) {
-      this.imageErrorMessage = '';
-      this.imageErrorMessage = 'Please select an image';
-      return;
-    }
-
-    const allowedTypes = ['image/jpeg', 'image/png', 'image/jpg'];
-      if (!allowedTypes.includes(file.type)) {
-        this.imageErrorMessage = 'Only JPEG, PNG, or JPG files are allowed';
-        this.showError(this.imageErrorMessage);
-        return;
-      }
-    // debugger;
-    this.masterServices.uploadProfilePicture(formData, this.user.id).subscribe(
-      (next) => {
-        // debugger;
-        this.imageSuccessMessage = 'Image uploaded successfully';
-        this.showSuccess(this.imageSuccessMessage);
-
-        this.authServices.updateProfilePhoto(this.user.id);
-      },
-      (error) => {
-        this.imageErrorMessage = 'An error occurred while uploading the image';
-        this.showError(this.imageErrorMessage);
-      }
-    );
+  onUpload(event: Event) {
+    this.authServices.changePhoto('profilePhoto', event.target as HTMLInputElement);
   }
 
-  updateBackgroundImage(event: any) {
-    //step 1 choose the file
-    const file = event.target.files[0];
-    //step 2
-    const formData = new FormData();
-    formData.append('file', file);
-    if (!file) {this.bgImageErrorMessage = 'Please select an image'; this.showError(this.bgImageErrorMessage); return; }
-
-    const allowedTypes = ['image/jpeg', 'image/png', 'image/jpg'];
-      if (!allowedTypes.includes(file.type)) {
-        this.bgImageErrorMessage = 'Only JPEG, PNG, or JPG files are allowed';
-        this.showError(this.bgImageErrorMessage);
-        return;
-      }
-
-    this.masterServices
-      .uploadBackgroundPicture(formData, this.user.id)
-      .subscribe(
-        (next) => {
-          this.authServices.updateBackgroundPhoto(this.user.id);
-          this.bgImageSuccessMessage = 'Image uploaded successfully';
-          this.showSuccess(this.bgImageSuccessMessage);
-          return;
-        },
-        (error) => {
-          this.bgImageErrorMessage ='An error occurred while uploading the image';
-           this.showError(this.bgImageErrorMessage);
-          return;
-        }
-      );
+  updateBackgroundImage(event: Event) {
+    this.authServices.changePhoto('backgroundPhoto', event.target as HTMLInputElement);
   }
 
   //update user
@@ -278,7 +215,7 @@ export class ProfileSettingComponent implements OnInit {
       if (this.userPhotos.profilePhoto) {
         this.masterServices.deleteProfilePicture(this.user.id).subscribe({
           next: (res) => {
-            this.userPhotos.profilePhoto = '';
+            this.authServices.clearPhoto('profilePhoto');
             this.closeModalButton.nativeElement.click();
             this.showSuccess('Profile photo deleted!');
           },
@@ -292,7 +229,7 @@ export class ProfileSettingComponent implements OnInit {
       if (this.userPhotos.backgroundPhoto) {
         this.masterServices.deleteBackgroundPicture(this.user.id).subscribe({
           next: (res) => {
-            this.userPhotos.backgroundPhoto = '';
+            this.authServices.clearPhoto('backgroundPhoto');
             this.closeModalButton.nativeElement.click();
             this.showSuccess('Background photo deleted!');
           },

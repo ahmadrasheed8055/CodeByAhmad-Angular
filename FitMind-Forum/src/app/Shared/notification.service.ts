@@ -1,3 +1,4 @@
+import { toImageSrc } from './image-src';
 /* CodeByAhmad - FitMind Forum Standard Professional Module */
 
 import { Injectable, inject, PLATFORM_ID } from '@angular/core';
@@ -74,7 +75,7 @@ export class NotificationService {
               title: title,
               message: n.message,
               userName: n.actorName || 'Member',
-              userImage: n.actorImage || '',
+              userImage: toImageSrc(n.actorImage),
               timestamp: new Date(n.createdAt),
               isRead: n.isRead,
               targetId: n.targetId,

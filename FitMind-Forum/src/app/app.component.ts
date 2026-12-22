@@ -24,6 +24,8 @@ export class AppComponent {
   title = 'FitMind-Forum';
   private router = inject(Router);
 
+  get isAdminPage() { return this.router.url.startsWith('/admin'); }
+
   showScrollTop = false;
   isNavigating = false;
 

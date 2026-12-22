@@ -1,7 +1,7 @@
-<div class="container mt-5 pt-5 mb-5">
+<div class="container mt-2 mt-md-4 mb-5">
   <div class="row justify-content-center">
     <div class="col-lg-8">
-      <h2 class="mb-4">Search Results for "{{ query }}"</h2>
+      <h2 class="search-title mb-4">Search Results for "{{ query }}"</h2>
       
       <!-- Tabs -->
       <ul class="nav nav-tabs nav-bottom-line mb-4">
@@ -28,17 +28,17 @@
       <div *ngIf="searchResults?.intentDisplayName" class="ai-search-banner d-flex align-items-center justify-content-between p-3 rounded-3 mb-4">
         <div class="d-flex align-items-center gap-3">
           <div class="ai-search-icon-box">
-            <i class="bi bi-cpu-fill fs-4 text-primary"></i>
+            <i class="bi bi-stars fs-5"></i>
           </div>
           <div>
-            <div class="d-flex align-items-center gap-2 mb-1">
-              <span class="badge bg-primary text-white px-2 py-1 fs-8">AI Classified Topic</span>
-              <strong class="text-white fs-7">{{ searchResults?.intentDisplayName }}</strong>
-              <span class="badge bg-dark border border-primary text-primary px-2 py-1 fs-8" *ngIf="searchResults?.confidenceScore">
+            <div class="d-flex align-items-center flex-wrap gap-2 mb-1">
+              <span class="fs-8">Topic</span>
+              <strong class="fs-7">{{ searchResults?.intentDisplayName }}</strong>
+              <span class="ai-match-tag" *ngIf="searchResults?.confidenceScore">
                 {{ (searchResults?.confidenceScore! * 100) | number:'1.0-0' }}% Match
               </span>
             </div>
-            <small class="text-light opacity-75">FitJoin AI identified this query intent to optimize community results.</small>
+            <small class="fs-8">FitJoin AI identified this query intent to optimize community results.</small>
           </div>
         </div>
       </div>

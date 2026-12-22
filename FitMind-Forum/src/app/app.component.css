@@ -67,3 +67,12 @@
   }
 }
 
+/* Sit above the chatbot button instead of behind it */
+@media (max-width: 767.98px) {
+  .scroll-to-top-btn {
+    right: 32px;
+    bottom: 98px;
+    width: 44px;
+    height: 44px;
+  }
+}

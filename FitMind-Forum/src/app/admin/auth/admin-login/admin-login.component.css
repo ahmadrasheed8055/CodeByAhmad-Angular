@@ -229,3 +229,13 @@
   margin: 0;
   letter-spacing: 0.02em;
 }
+
+@media (max-width: 575.98px) {
+  .top-nav-bar {
+    padding: 20px 16px;
+  }
+
+  .portal-card {
+    padding: 36px 10px 28px;
+  }
+}

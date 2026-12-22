@@ -8,7 +8,7 @@
 
         <div class="ap-top-container d-flex align-items-center justify-content-between">
           <h4 class="mb-0 d-flex align-items-center aos-init aos-animate" data-aos="fade-down" data-aos-easing="linear">
-            <i class="bi bi-plus-circle-dotted me-2"></i> Add Post
+            Add Post
 
           </h4>
 
@@ -50,7 +50,7 @@
 
 
                     <div class="col-sm-12">
-                      <label class="form-label">Categories <span class="text-danger "
+                      <label class="form-label">Category <span class="text-danger "
                           *ngIf="postForm.controls['category'].invalid && postForm.controls['category'].touched">
                           *
                         </span></label>
@@ -75,7 +75,7 @@
                           *
                         </span>
                       </label>
-                      <textarea class="w-10" formControlName="description" placeholder="Add post" rows="3"
+                      <textarea class="w-10" formControlName="description" placeholder="What would you like to share?" rows="3"
                         spellcheck="false"></textarea>
 
                       <small class="text-danger"
@@ -106,16 +106,16 @@
                       </div>
                     </div>
                     <div class="col-sm-12">
-                      <div class="comment-form-2 d-flex flex-column my-2">
-                        <div class="form-toolbar form-toolbar-bottom row justify-content-between g-2 p-2">
+                      <div class="d-flex flex-column">
+                        <div class="row g-0">
                           <div class="col">
                             <!-- <button class="btn btn-sm btn-base btn-icon" type="button" title="Link"><i
                                 class="bi bi-link-45deg"></i></button> -->
 
                             <input #postPhoto type="file" (change)="openFileInput($event)" hidden>
 
-                            <button *ngIf="!previewUrl" (click)="postPhoto.click()" class="btn btn-sm btn-base btn-icon"
-                              type="button" title="Image"><i class="bi bi-image"></i></button>
+                            <button *ngIf="!previewUrl" (click)="postPhoto.click()" class="btn btn-add-photo"
+                              type="button" title="Add a photo"><i class="bi bi-image me-2"></i>Add photo</button>
 
 
                             <!-- <button class="btn btn-sm btn-base btn-icon" type="button" title="Video"><i

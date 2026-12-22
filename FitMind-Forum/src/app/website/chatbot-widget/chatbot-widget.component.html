@@ -4,7 +4,6 @@
           [class.active]="isOpen"
           (click)="toggleChat()" 
           title="FitMind AI Assistant">
-    <div class="pulse-ring"></div>
     <div class="btn-icon-content">
       <i class="bi bi-robot" *ngIf="!isOpen"></i>
       <i class="bi bi-x-lg" *ngIf="isOpen"></i>
@@ -25,8 +24,7 @@
       <div>
         <h6 class="mb-0 fw-bold chat-title">FitMind AI Assistant</h6>
         <div class="d-flex align-items-center gap-1">
-          <span class="status-pulse-dot"></span>
-          <small class="chat-subtitle">Fitness Intelligence & Coaching</small>
+          <small class="chat-subtitle">Fitness and coaching help</small>
         </div>
       </div>
     </div>
@@ -49,10 +47,10 @@
     <!-- Privacy Info Notice Banner -->
     <div class="chat-info-alert d-flex align-items-center justify-content-between p-2 rounded-3 mb-2" *ngIf="showInfoNotice">
       <div class="d-flex align-items-center gap-2">
-        <i class="bi bi-shield-check text-info fs-6 flex-shrink-0"></i>
-        <span class="small-text text-light"><strong>Privacy Note:</strong> Chat history is stored locally for this active session only.</span>
+        <i class="bi bi-shield-check text-success fs-6 flex-shrink-0"></i>
+        <span class="small-text"><strong>Privacy Note:</strong> Chat history is stored locally for this active session only.</span>
       </div>
-      <button type="button" class="btn-close btn-close-white btn-sm ms-2" (click)="toggleInfoNotice()"></button>
+      <button type="button" class="btn-close btn-sm ms-2" (click)="toggleInfoNotice()"></button>
     </div>
 
     <div class="messages-list">
@@ -79,7 +77,7 @@
                 <div class="trainer-recs-block mt-3 pt-2 border-top" *ngIf="msg.recommendedTrainers && msg.recommendedTrainers.length > 0">
                   <div class="trainer-recs-title d-flex align-items-center gap-2 mb-2">
                     <i class="bi bi-award-fill text-success"></i>
-                    <span>RECOMMENDED COACHES & GUIDERS</span>
+                    <span>Recommended coaches</span>
                   </div>
                   
                   <div class="trainer-cards-wrapper d-flex flex-column gap-2">
@@ -144,7 +142,7 @@
                 </div>
 
                 <!-- AI Intent Badge -->
-                <div class="ai-intent-pill" *ngIf="msg.intentDisplayName && !msg.isError" [class.safety-pill]="msg.isSafetyAlert">
+                <div class="ai-intent-pill" *ngIf="msg.intentDisplayName && !msg.isError && (msg.confidenceScore || 0) >= 0.5" [class.safety-pill]="msg.isSafetyAlert">
                   <i class="bi bi-cpu-fill me-1"></i>
                   <span>{{ msg.intentDisplayName }}</span>
                   <span class="confidence-tag ms-1" *ngIf="msg.confidenceScore">{{ (msg.confidenceScore * 100) | number:'1.0-0' }}%</span>
@@ -185,7 +183,7 @@
 
     <!-- Suggested Quick Prompts (visible on fresh chat) -->
     <div class="quick-prompts-section mt-auto pt-3" *ngIf="messages.length <= 2">
-      <span class="quick-prompts-label d-block mb-2"><i class="bi bi-lightning-charge me-1"></i>Suggested Questions:</span>
+      <span class="quick-prompts-label d-block mb-2">Suggested questions</span>
       <div class="d-flex flex-wrap gap-2">
         <button *ngFor="let prompt of quickPrompts" 
                 class="quick-prompt-btn" 

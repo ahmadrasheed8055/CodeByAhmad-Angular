@@ -15,7 +15,7 @@ export class AdminShellComponent implements OnInit {
   private authService = inject(AdminAuthService);
   private router = inject(Router);
 
-  isSidebarExpanded = true;
+  isSidebarOpen = false; // only affects the drawer below 992px
   isDarkMode = true;
   adminEmail = 'Admin';
   adminDisplayName = 'Store Administrator';
@@ -31,19 +31,18 @@ export class AdminShellComponent implements OnInit {
       } catch (e) {}
     }
 
-    const savedTheme = localStorage.getItem('theme');
-    if (savedTheme) {
-      this.isDarkMode = savedTheme === 'dark';
-    }
+    // match whatever theme the page is really showing
+    this.isDarkMode = document.documentElement.getAttribute('data-theme') === 'dark';
 
     this.updateRouteTitle(this.router.url);
     this.router.events.pipe(filter(e => e instanceof NavigationEnd)).subscribe((e: any) => {
       this.updateRouteTitle(e.urlAfterRedirects || e.url);
+      this.isSidebarOpen = false;
     });
   }
 
   toggleSidebar(): void {
-    this.isSidebarExpanded = !this.isSidebarExpanded;
+    this.isSidebarOpen = !this.isSidebarOpen;
   }
 
   toggleTheme(): void {

@@ -14,12 +14,12 @@
 
 .page-settings-title {
   color: var(--text-color, #0f172a);
-  font-size: 2.2rem;
-  letter-spacing: -0.5px;
+  font-size: 1.75rem;
+  letter-spacing: -0.3px;
 }
 
 .back-link {
-  color: #64748b !important;
+  color: var(--text-muted) !important;
   transition: color 0.2s ease;
 }
 
@@ -30,18 +30,14 @@
 /* ==============================================
    1. HORIZONTAL PILL TAB SWITCHER (Reference Style)
    ============================================== */
-.settings-tabs-wrapper {
-  border-bottom: 1px solid var(--border-color, #e2e8f0);
-}
-
 .settings-tab-pill {
   border-radius: 20px !important;
   padding: 8px 18px !important;
   font-size: 0.88rem !important;
   font-weight: 600 !important;
-  color: #64748b !important;
-  background: transparent !important;
-  border: 1px solid transparent !important;
+  color: var(--text-color) !important;
+  background: var(--theme-white) !important;
+  border: 1px solid var(--border-color) !important;
   transition: all 0.2s ease !important;
 }
 
@@ -61,7 +57,8 @@
 
 .settings-tab-pill.active {
   color: var(--text-color, #0f172a) !important;
-  background: #e2e8f0 !important;
+  background: var(--theme-white) !important;
+  border-color: var(--text-color) !important;
   font-weight: 700 !important;
 }
 
@@ -74,10 +71,10 @@
    2. SETTINGS CARD CONTAINER
    ============================================== */
 .settings-card {
-  border-radius: 24px !important;
+  border-radius: 16px !important;
   background-color: var(--theme-white, #ffffff) !important;
   border: 1px solid var(--border-color, #e5e7eb) !important;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.04) !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04) !important;
 }
 
 :host-context([data-theme="dark"]) .settings-card,
@@ -118,7 +115,7 @@
 }
 
 .default-banner-bg {
-  background: linear-gradient(135deg, #1e293b 0%, #475569 100%);
+  background: linear-gradient(120deg, #e4f1c8 0%, #c5e08c 100%);
 }
 
 .max-width-form {
@@ -147,4 +144,51 @@
 
 .btn-mint:hover {
   background-color: var(--green-color-hover, #99d41a) !important;
+}
+
+/* Small text sizes used in the template */
+.fs-7 { font-size: 0.875rem; }
+.fs-8 { font-size: 0.78rem; }
+
+.form-label {
+  font-size: 0.85rem;
+  text-transform: none;
+}
+
+.settings-input {
+  box-shadow: none;
+}
+
+.photo-box {
+  background: var(--form-control);
+  border: 1px solid var(--border-color);
+}
+
+@media (min-width: 768px) {
+  .settings-card {
+    padding: 32px !important;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .page-settings-title {
+    font-size: 1.5rem;
+  }
+
+  .settings-card {
+    padding: 16px !important;
+    border-radius: 16px !important;
+  }
+
+  .settings-tab-pill {
+    padding: 8px 14px !important;
+  }
+
+  .banner-preview-wrap {
+    width: 80px;
+  }
+}
+
+:host-context([data-theme="dark"]) .default-banner-bg {
+  background: linear-gradient(120deg, #2b3a12 0%, #46611a 100%);
 }

@@ -1,0 +1,182 @@
+/* Shared look for every admin page. `:root .admin-layout-root` outranks the
+   per-component rules, so the pages stay consistent from this one file. */
+
+:root .admin-layout-root {
+  --a-bg: #f6f7f4;
+  --a-surface: #ffffff;
+  --a-soft: #f9faf7;
+  --a-border: #e6e8e1;
+  --a-text: #20261a;
+  --a-muted: #6b7263;
+  --a-accent: #6f9f0f;
+  --a-accent-soft: #eef6dc;
+  --a-green: #15803d;
+  --a-amber: #a16207;
+  --a-red: #dc2626;
+  --a-blue: #2563eb;
+  --a-shadow: 0 1px 2px rgba(20, 30, 10, 0.05), 0 6px 20px -12px rgba(20, 30, 10, 0.18);
+
+  /* the variables the component styles already read */
+  --bg-color: var(--a-bg);
+  --theme-white: var(--a-surface);
+  --text-color: var(--a-text);
+  --text-muted: var(--a-muted);
+  --border-color: var(--a-border);
+  --bg-icons: var(--a-soft);
+  --bg-icons-hover: #eef0ea;
+  --admin-danger: var(--a-red);
+  --admin-warning: #eab308;
+  --admin-success: #16a34a;
+
+  background: var(--a-bg);
+  color: var(--a-text);
+}
+
+:root[data-theme="dark"] .admin-layout-root {
+  --a-bg: #12130f;
+  --a-surface: #1b1d17;
+  --a-soft: #20231b;
+  --a-border: #2e3227;
+  --a-text: #eceee6;
+  --a-muted: #9aa18f;
+  --a-accent: #9fd12b;
+  --a-accent-soft: rgba(135, 191, 23, 0.14);
+  --a-green: #4ade80;
+  --a-amber: #facc15;
+  --a-red: #f87171;
+  --a-blue: #93c5fd;
+  --a-shadow: 0 6px 20px -12px rgba(0, 0, 0, 0.6);
+  --bg-icons-hover: #2a2e23;
+}
+
+/* ---------- Sidebar: dark brand rail in both themes ---------- */
+:root .admin-layout-root .admin-sidebar {
+  width: 248px;
+  background: #1a2110;
+  border-right: none;
+}
+:root .admin-layout-root .sidebar-brand,
+:root .admin-layout-root .sidebar-footer { border-color: rgba(255, 255, 255, 0.08); }
+:root .admin-layout-root .nav-section-title { color: #8b9777; }
+:root .admin-layout-root .nav-item-link {
+  color: #d5dcc8;
+  border-left: none;
+  border-radius: 10px;
+}
+:root .admin-layout-root .nav-item-link .nav-icon { color: #93a07d; }
+:root .admin-layout-root .nav-item-link:hover { background: rgba(255, 255, 255, 0.07); color: #fff; }
+:root .admin-layout-root .nav-item-link.active-nav { background: #87bf17; color: #15200a; }
+:root .admin-layout-root .nav-item-link.active-nav .nav-icon { color: #15200a !important; }
+:root .admin-layout-root .footer-action-link,
+:root .admin-layout-root .footer-logout-btn { color: #a9b49a; }
+:root .admin-layout-root .footer-action-link:hover { background: rgba(255, 255, 255, 0.07); color: #fff; }
+:root .admin-layout-root .footer-logout-btn:hover { background: rgba(248, 113, 113, 0.14); color: #fca5a5; }
+
+/* ---------- Topbar and page frame ---------- */
+:root .admin-layout-root .admin-topbar { height: 64px; background: var(--a-surface); }
+:root .admin-layout-root .breadcrumb-current { font-size: 1rem; }
+
+:root .admin-layout-root .module-title,
+:root .admin-layout-root .hero-title { font-size: 1.5rem; letter-spacing: -0.01em; color: var(--a-text); }
+:root .admin-layout-root .module-subtitle,
+:root .admin-layout-root .hero-subtitle { font-size: 0.9rem; color: var(--a-muted); }
+
+/* ---------- Cards ---------- */
+:root .admin-layout-root .admin-card,
+:root .admin-layout-root .kpi-card,
+:root .admin-layout-root .live-db-panel,
+:root .admin-layout-root .activity-section,
+:root .admin-layout-root .dashboard-hero-card {
+  background: var(--a-surface);
+  border-color: var(--a-border);
+  border-radius: 14px;
+  box-shadow: var(--a-shadow);
+}
+:root .admin-layout-root .dashboard-hero-card { border-left-width: 1px; }
+:root .admin-layout-root .kpi-card:hover { transform: translateY(-2px); border-color: #87bf17; }
+:root .admin-layout-root .kpi-value { font-variant-numeric: tabular-nums; }
+:root .admin-layout-root .admin-card .text-dark { color: var(--a-text) !important; }
+
+/* ---------- Toolbar and inputs ---------- */
+:root .admin-layout-root .toolbar-wrapper { background: var(--a-surface); }
+:root .admin-layout-root .admin-input,
+:root .admin-layout-root .admin-select,
+:root .admin-layout-root .admin-textarea {
+  background: var(--a-soft);
+  border-color: var(--a-border);
+  color: var(--a-text);
+  border-radius: 10px;
+}
+:root .admin-layout-root .admin-input:focus,
+:root .admin-layout-root .admin-select:focus,
+:root .admin-layout-root .admin-textarea:focus {
+  outline: none;
+  border-color: #87bf17;
+  box-shadow: 0 0 0 3px rgba(135, 191, 23, 0.2);
+}
+:root .admin-layout-root .btn-admin-primary {
+  background: #6f9f0f;
+  border-color: #6f9f0f;
+  color: #fff;
+  border-radius: 10px;
+}
+:root .admin-layout-root .btn-admin-primary:hover { background: #5f890c; border-color: #5f890c; }
+
+/* ---------- Tables ---------- */
+:root .admin-layout-root .admin-data-table,
+:root .admin-layout-root .admin-table { width: 100%; }
+:root .admin-layout-root .admin-data-table th,
+:root .admin-layout-root .admin-table th {
+  background: var(--a-soft);
+  color: var(--a-muted);
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+:root .admin-layout-root .admin-data-table td,
+:root .admin-layout-root .admin-table td { color: var(--a-text); border-color: var(--a-border); }
+:root .admin-layout-root .admin-data-table tbody tr:hover td,
+:root .admin-layout-root .admin-table tbody tr:hover td { background: var(--a-accent-soft); }
+:root .admin-layout-root .email-code {
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: inherit;
+  color: var(--a-muted);
+}
+:root .admin-layout-root .badge-count { background: var(--a-accent-soft); color: var(--a-accent); }
+
+/* ---------- Status pills and row actions (readable on both themes) ---------- */
+:root .admin-layout-root .status-pill,
+:root .admin-layout-root .status-badge { border-radius: 999px; white-space: nowrap; }
+:root .admin-layout-root .status-active { color: var(--a-green); background: rgba(34, 197, 94, 0.14); }
+:root .admin-layout-root .status-suspended { color: var(--a-amber); background: rgba(234, 179, 8, 0.16); }
+:root .admin-layout-root .status-banned { color: var(--a-red); background: rgba(239, 68, 68, 0.13); }
+
+:root .admin-layout-root .btn-action-mint { color: var(--a-green); }
+:root .admin-layout-root .btn-action-warn { color: var(--a-amber); }
+:root .admin-layout-root .btn-action-danger { color: var(--a-red); }
+:root .admin-layout-root [class*="btn-action-"] { border-radius: 8px; padding: 6px 11px; white-space: nowrap; }
+:root .admin-layout-root [class*="btn-action-"]:focus-visible,
+:root .admin-layout-root .btn-pagination:focus-visible,
+:root .admin-layout-root .nav-item-link:focus-visible { outline: 2px solid #87bf17; outline-offset: 2px; }
+
+:root .admin-layout-root .pagination-footer { background: var(--a-surface); }
+:root .admin-layout-root .btn-pagination { border-radius: 8px; }
+
+@media (max-width: 991.98px) {
+  :root .admin-layout-root .admin-sidebar { width: 260px; }
+}
+
+/* ---------- Sign-in page ---------- */
+:root .admin-portal-wrapper { background: linear-gradient(150deg, #1a2110 0%, #2f4210 100%); }
+:root .admin-portal-wrapper .back-home-link { color: #dfe8cc; }
+:root .admin-portal-wrapper .portal-card {
+  background: #fff;
+  border: none;
+  border-top: 5px solid #87bf17;
+  border-radius: 18px;
+  box-shadow: 0 30px 60px -24px rgba(0, 0, 0, 0.55);
+}
+:root .admin-portal-wrapper .brand-logo { color: #6f9f0f; }
+:root .admin-portal-wrapper .btn-website-home { background: #6f9f0f; border-color: #6f9f0f; color: #fff; border-radius: 10px; }
+:root .admin-portal-wrapper .btn-website-home:hover { background: #5f890c; border-color: #5f890c; }

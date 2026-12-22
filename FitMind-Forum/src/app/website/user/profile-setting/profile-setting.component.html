@@ -15,13 +15,13 @@
     <div class="settings-tabs-wrapper mb-4 overflow-auto pb-1">
       <div class="d-flex align-items-center gap-2 text-nowrap">
         <button type="button" class="btn settings-tab-pill" [class.active]="activeTab === 'profile'" (click)="activeTab = 'profile'">
-          My Details & Profile
+          Profile
         </button>
         <button type="button" class="btn settings-tab-pill" [class.active]="activeTab === 'password'" (click)="activeTab = 'password'">
-          Password & Security
+          Security
         </button>
         <button type="button" class="btn settings-tab-pill" [class.active]="activeTab === 'account'" (click)="activeTab = 'account'">
-          Account & Danger Zone
+          Account
         </button>
       </div>
     </div>
@@ -43,14 +43,14 @@
         <!-- Profile Picture Box -->
         <div class="col-md-6">
           <label class="form-label fs-7 fw-bold text-muted mb-2">Profile Picture</label>
-          <div class="d-flex align-items-center gap-3 p-3 rounded-3 bg-body-tertiary">
+          <div class="d-flex align-items-center gap-3 p-3 rounded-3 photo-box">
             <div class="avatar-preview-wrap flex-shrink-0">
               <img [src]="(userPhotos && userPhotos.profilePhoto && userPhotos.profilePhoto !== 'data:image/jpeg;base64,null') ? userPhotos.profilePhoto : 'img/avatar/default.png'" 
                    alt="Profile Photo" 
                    class="avatar-preview rounded-circle shadow-sm">
             </div>
             <div>
-              <input #profilePhotoInput type="file" (change)="onUpload($event)" hidden>
+              <input #profilePhotoInput type="file" accept="image/jpeg,image/png" (change)="onUpload($event)" hidden>
               <div class="d-flex align-items-center gap-2 mb-1">
                 <button type="button" class="btn btn-mint btn-sm rounded-pill px-3" (click)="profilePhotoInput.click()">
                   <i class="bi bi-camera-fill me-1"></i> {{ userPhotos && userPhotos.profilePhoto ? 'Change' : 'Upload' }}
@@ -64,7 +64,7 @@
                   <i class="bi bi-trash-fill"></i>
                 </button>
               </div>
-              <small class="text-muted fs-8 d-block">JPG, PNG or GIF up to 5MB.</small>
+              <small class="text-muted fs-8 d-block">JPG or PNG, up to 5MB.</small>
             </div>
           </div>
         </div>
@@ -72,13 +72,13 @@
         <!-- Cover Banner Box -->
         <div class="col-md-6">
           <label class="form-label fs-7 fw-bold text-muted mb-2">Cover Banner</label>
-          <div class="d-flex align-items-center gap-3 p-3 rounded-3 bg-body-tertiary">
+          <div class="d-flex align-items-center gap-3 p-3 rounded-3 photo-box">
             <div class="banner-preview-wrap flex-shrink-0 rounded-2 overflow-hidden shadow-sm"
                  [style.backgroundImage]="(userPhotos && userPhotos.backgroundPhoto && userPhotos.backgroundPhoto !== 'data:image/jpeg;base64,null') ? 'url(' + userPhotos.backgroundPhoto + ')' : null"
                  [ngClass]="{'default-banner-bg': !userPhotos || !userPhotos.backgroundPhoto || userPhotos.backgroundPhoto === 'data:image/jpeg;base64,null'}">
             </div>
             <div>
-              <input #bgCoverInput type="file" (change)="updateBackgroundImage($event)" hidden>
+              <input #bgCoverInput type="file" accept="image/jpeg,image/png" (change)="updateBackgroundImage($event)" hidden>
               <div class="d-flex align-items-center gap-2 mb-1">
                 <button type="button" class="btn btn-mint btn-sm rounded-pill px-3" (click)="bgCoverInput.click()">
                   <i class="bi bi-image me-1"></i> {{ userPhotos && userPhotos.backgroundPhoto ? 'Change' : 'Upload' }}
@@ -92,7 +92,7 @@
                   <i class="bi bi-trash-fill"></i>
                 </button>
               </div>
-              <small class="text-muted fs-8 d-block">JPG, PNG or GIF cover image.</small>
+              <small class="text-muted fs-8 d-block">JPG or PNG, up to 5MB.</small>
             </div>
           </div>
         </div>
@@ -300,8 +300,8 @@
     <div *ngIf="activeTab === 'account'" class="settings-card card border-0 shadow-sm rounded-4 p-4 p-md-5">
       
       <div class="pb-3 mb-4 border-bottom">
-        <h5 class="fw-bold mb-1 text-danger">Account & Danger Zone</h5>
-        <p class="text-muted fs-7 mb-0">Permanent account actions and data deletion.</p>
+        <h5 class="fw-bold mb-1">Account</h5>
+        <p class="text-muted fs-7 mb-0">Manage or permanently delete your account.</p>
       </div>
 
       <div class="p-4 rounded-3 bg-danger-subtle border border-danger-subtle">

@@ -236,6 +236,10 @@
 }
 
 /* Right Cluster: Search, Actions, Avatar */
+.header-search-wrapper {
+  position: relative;
+}
+
 .header-search-input {
   height: 38px;
   width: 260px;
@@ -534,11 +538,11 @@
   .fitjoin-left-rail {
     transform: translateX(-100%);
     width: 240px !important;
-    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.25);
   }
 
   .fitjoin-left-rail.is-expanded {
     transform: translateX(0);
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.25);
   }
 
   .fitjoin-left-rail .rail-inner {
@@ -566,5 +570,71 @@
     width: 100% !important;
     max-width: 100% !important;
     padding: 16px 8px;
+  }
+}
+
+/* Phones: search collapses to an icon and opens as an overlay across the header */
+@media (max-width: 767.98px) {
+  .header-search-wrapper {
+    display: none;
+  }
+
+  .header-search-wrapper.mobile-open {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    position: absolute;
+    inset: 0;
+    padding: 0 12px;
+    background: #87bf17;
+    z-index: 2;
+  }
+
+  .header-search-wrapper form {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .header-search-input,
+  .header-search-input:focus {
+    width: 100%;
+    font-size: 16px; /* below 16px iOS zooms the page on focus */
+  }
+
+  .search-dropdown-panel {
+    top: 100%;
+    left: 12px;
+    right: 12px !important;
+    min-width: 0 !important;
+    max-height: calc(100dvh - 80px) !important;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .fitmind-text {
+    font-size: 28px !important;
+  }
+
+  .user-avatar-btn {
+    padding: 3px;
+  }
+
+  .btn-login-nav {
+    padding: 6px 16px !important;
+  }
+}
+
+@media (max-width: 359.98px) {
+  .header-container {
+    padding: 0 8px !important;
+  }
+
+  .fitmind-text {
+    font-size: 22px !important;
+  }
+
+  .header-left,
+  .header-right-cluster {
+    gap: 4px !important;
   }
 }

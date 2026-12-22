@@ -27,7 +27,7 @@
 }
 
 .default-banner-gradient {
-  background: linear-gradient(135deg, #1e293b 0%, #334155 50%, #475569 100%);
+  background: linear-gradient(120deg, #e4f1c8 0%, #c5e08c 100%);
 }
 
 .btn-edit-banner {
@@ -54,10 +54,10 @@
    ============================================== */
 .profile-card {
   margin-top: 0;
-  border-radius: 24px !important;
+  border-radius: 16px !important;
   background-color: var(--theme-white, #ffffff) !important;
   border: 1px solid var(--border-color, #e5e7eb) !important;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.05) !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04) !important;
   position: relative;
   z-index: 10;
   overflow: hidden !important;
@@ -78,7 +78,7 @@
   border-radius: 50% !important;
   position: relative;
   overflow: hidden;
-  margin-top: -65px;
+  margin-top: -88px;
   border: 4px solid var(--theme-white, #ffffff);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
   background-color: #f1f5f9;
@@ -98,7 +98,7 @@
 .profile-avatar-default {
   width: 100%;
   height: 100%;
-  background: linear-gradient(135deg, #64748b 0%, #475569 100%);
+  background: #6a9a12;
 }
 
 .profile-avatar-upload-btn {
@@ -135,9 +135,9 @@
 
 /* Edit Profile Button (Converts card into Inline Edit Form) */
 .btn-edit-profile {
-  color: #475569 !important;
-  background: #f1f5f9 !important;
-  border: 1px solid #e2e8f0 !important;
+  color: var(--text-color) !important;
+  background: var(--theme-white) !important;
+  border: 1px solid var(--border-color) !important;
   padding: 8px 18px !important;
   transition: all 0.2s ease !important;
   text-decoration: none;
@@ -158,22 +158,22 @@
 
 /* Metadata Information Grid */
 .profile-meta-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 24px;
 }
 
 .meta-item {
   display: flex;
-  align-items: baseline;
-  gap: 10px;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
   font-size: 0.92rem;
 }
 
 .meta-label {
-  color: #94a3b8 !important;
-  min-width: 140px;
-  font-size: 0.9rem;
+  color: var(--text-muted) !important;
+  font-size: 0.78rem;
 }
 
 .meta-value {
@@ -187,15 +187,15 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: #f1f5f9;
-  color: #475569;
+  background: var(--form-control);
+  color: var(--text-color);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 0.95rem;
   text-decoration: none;
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--border-color);
 }
 
 :host-context([data-theme="dark"]) .social-circle-btn {
@@ -277,7 +277,6 @@
 .filter-tab-btn.active {
   color: #ffffff !important;
   background: var(--green-color, #87bf17) !important;
-  box-shadow: 0 3px 10px rgba(135, 191, 23, 0.3) !important;
   font-weight: 700 !important;
 }
 
@@ -285,9 +284,9 @@
 .refresh-btn {
   width: 36px;
   height: 36px;
-  color: #64748b !important;
-  background: #f1f5f9 !important;
-  border: 1px solid #e2e8f0 !important;
+  color: var(--text-color) !important;
+  background: var(--theme-white) !important;
+  border: 1px solid var(--border-color) !important;
   transition: all 0.25s ease !important;
 }
 
@@ -470,4 +469,170 @@
 :host-context([data-bs-theme="dark"]) .trainer-spotlight-card {
   background-color: rgba(135, 191, 23, 0.08);
   border-color: rgba(135, 191, 23, 0.25);
+}
+
+/* Small text sizes used in the template */
+.fs-7 { font-size: 0.875rem; }
+.fs-8 { font-size: 0.78rem; }
+
+.meta-item-wide {
+  grid-column: 1 / -1;
+}
+
+.meta-value {
+  overflow-wrap: anywhere;
+}
+
+/* Inline edit form labels */
+.form-label {
+  font-size: 0.85rem;
+  text-transform: none;
+}
+
+.spotlight-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 50rem;
+  border: 1px solid var(--border-color);
+  background: var(--theme-white);
+  color: var(--text-color);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.spotlight-tag-main,
+.badge-trainer,
+.post-cat-badge {
+  color: #4f7409 !important;
+}
+
+:host-context([data-theme="dark"]) .spotlight-tag-main,
+:host-context([data-theme="dark"]) .badge-trainer,
+:host-context([data-theme="dark"]) .post-cat-badge {
+  color: #a4e022 !important;
+}
+
+:host-context([data-theme="dark"]) .default-banner-gradient {
+  background: linear-gradient(120deg, #2b3a12 0%, #46611a 100%);
+}
+
+:host-context([data-theme="dark"]) .profile-stat-badge,
+.profile-stat-badge {
+  background: transparent;
+}
+
+/* ==============================================
+   7. RESPONSIVE (Phones)
+   ============================================== */
+@media (max-width: 575.98px) {
+  .max-width-profile {
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+
+  .profile-banner {
+    height: 150px;
+  }
+
+  .profile-avatar-wrapper {
+    width: 110px;
+    height: 110px;
+    margin-top: -72px;
+  }
+
+  .profile-card > .card-body {
+    padding: 16px !important;
+  }
+
+  .profile-fullname {
+    font-size: 1.35rem;
+    overflow-wrap: anywhere;
+  }
+
+  .meta-value {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .profile-stats-row {
+    width: 100%;
+    gap: 8px !important;
+  }
+
+  .profile-stat-badge {
+    flex: 1 1 0;
+    padding: 6px 2px;
+  }
+
+  .feed-toolbar {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .feed-tabs {
+    min-width: 0;
+    overflow-x: auto;
+  }
+
+  .filter-tab-btn {
+    padding: 6px 12px !important;
+    white-space: nowrap;
+  }
+
+  .refresh-btn {
+    flex-shrink: 0;
+  }
+
+  .fitjoin-post-item .card-header {
+    padding: 16px !important;
+  }
+
+  .fitjoin-post-item .card-header .gap-3 {
+    gap: 0.75rem !important;
+    min-width: 0;
+  }
+
+  .post-cat-badge {
+    white-space: normal;
+    text-align: left;
+  }
+
+  .fitjoin-post-item .card-footer {
+    padding: 12px 16px !important;
+  }
+
+  .post-footer-action-btn {
+    padding: 6px 12px !important;
+  }
+
+  .fitjoin-post-item .fs-8 {
+    font-size: 0.8rem;
+  }
+
+  .fitjoin-post-item .card-header .fs-8.mt-1 {
+    flex-wrap: wrap;
+  }
+
+  .fitjoin-post-item .post-author-avatar {
+    min-width: 44px;
+  }
+}
+
+.badge-trainer,
+.spotlight-tag {
+  line-height: 1.5;
+}
+
+@media (max-width: 575.98px) {
+  .profile-meta-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  /* Keep clear of the centred avatar */
+  .btn-edit-banner {
+    top: 0;
+    bottom: auto !important;
+  }
 }

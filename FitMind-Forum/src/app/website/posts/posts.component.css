@@ -420,3 +420,105 @@
   background: linear-gradient(135deg, #87bf17 0%, #68960e 100%) !important;
   box-shadow: 0 6px 20px rgba(135, 191, 23, 0.35) !important;
 }
+
+/* ==============================================
+   4. RESPONSIVE (Phones)
+   ============================================== */
+@media (max-width: 575.98px) {
+  .welcome-heading {
+    font-size: 2.1rem !important;
+  }
+
+  .welcome-desc {
+    font-size: 1.1rem !important;
+  }
+
+  .filter-pill {
+    padding: 6px 13px !important;
+  }
+
+  .btn-new-posts-pill {
+    font-size: 0.85rem;
+  }
+
+  .fitjoin-post-card .card-header {
+    padding: 16px !important;
+  }
+
+  .fitjoin-post-card .card-header .gap-3 {
+    gap: 0.75rem !important;
+    min-width: 0;
+  }
+
+  .fitjoin-post-card .card-header .text-truncate {
+    white-space: normal;
+  }
+
+  .author-action-subtext {
+    display: none;
+  }
+
+  .fitjoin-post-card .card-header .fs-8.mt-1 {
+    flex-wrap: wrap;
+  }
+
+  .fitjoin-post-card .card-header .fs-8,
+  .fitjoin-post-card .card-footer .fs-8 {
+    font-size: 0.8rem;
+  }
+
+  .fitjoin-post-card .post-cat-badge {
+    margin-left: 0 !important;
+  }
+
+  /* Stats line fills the card so the bookmark stays at the edge */
+  .fitjoin-post-card .card-footer .gap-3 {
+    flex: 1 1 100%;
+  }
+
+  .fitjoin-post-card .card-footer .gap-3 > :last-child {
+    margin-left: auto;
+  }
+
+  .fitjoin-post-card .card-footer .gap-3 > a {
+    white-space: nowrap;
+  }
+
+  .create-input-box {
+    min-width: 0;
+  }
+
+  .create-placeholder-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .fitjoin-filter-row {
+    flex-wrap: nowrap !important;
+  }
+
+  .post-cat-badge {
+    white-space: normal;
+    text-align: left;
+  }
+
+  .fitjoin-post-card .card-footer {
+    padding: 12px 16px !important;
+  }
+
+  /* Keep the action row on one line: icons only, labels stay available to screen readers */
+  .post-footer-action-btn {
+    position: relative;
+    padding: 6px 12px !important;
+  }
+
+  .post-footer-action-btn:not(.ai-btn) span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

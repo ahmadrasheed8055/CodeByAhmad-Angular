@@ -245,3 +245,28 @@
   color: #a4e022 !important;
   border-color: rgba(164, 224, 34, 0.4) !important;
 }
+
+@media (max-width: 575.98px) {
+  .comments-wrapper {
+    padding: 0 16px 16px 16px !important;
+  }
+
+  .comment-item-container > .flex-grow-1,
+  .reply-item > .flex-grow-1 {
+    min-width: 0;
+  }
+
+  .comment-text {
+    overflow-wrap: anywhere;
+  }
+
+  .post-links {
+    flex-wrap: wrap;
+    gap: 4px 12px !important;
+  }
+
+  .replies-list {
+    margin-left: 0 !important;
+    padding-left: 12px !important;
+  }
+}
