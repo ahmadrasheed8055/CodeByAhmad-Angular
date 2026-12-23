@@ -1,3 +1,4 @@
+import { API_ORIGIN } from './api-origin';
 import { ICategories } from './../Model/categories';
 import { SearchResultDTO } from '../Model/SearchDTO';
 import { HttpParams } from '@angular/common/http';
@@ -45,7 +46,7 @@ export interface FeedHeadItem {
 export class MasterService {
   constructor(private http: HttpClient) {}
 
-  API_URL = 'http://localhost:5177/api/';
+  API_URL = `${API_ORIGIN}/api/`;
 
   //=====Categories API=====
   GET_ALL_CATEGORIES = 'Categories';

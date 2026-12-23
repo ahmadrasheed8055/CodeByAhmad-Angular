@@ -1,3 +1,4 @@
+import { API_ORIGIN } from '../../Shared/api-origin';
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { AdminAuthService } from '../auth/admin-auth.service';
@@ -8,7 +9,7 @@ import { AdminAuthService } from '../auth/admin-auth.service';
 export class AdminDataService {
   private http = inject(HttpClient);
   private authService = inject(AdminAuthService);
-  private apiUrl = 'http://localhost:5177/api/admin';
+  private apiUrl = `${API_ORIGIN}/api/admin`;
 
   private get headers() {
     return new HttpHeaders({

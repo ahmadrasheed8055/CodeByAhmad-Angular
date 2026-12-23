@@ -1,3 +1,4 @@
+import { API_ORIGIN } from './api-origin';
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, Subject } from 'rxjs';
@@ -56,7 +57,7 @@ export interface ChatResponseDTO {
 })
 export class ChatbotService {
   private http = inject(HttpClient);
-  private apiUrl = 'http://localhost:5177/api/Chatbot/ask';
+  private apiUrl = `${API_ORIGIN}/api/Chatbot/ask`;
 
   private toggleChatSubject = new Subject<boolean | void>();
   toggleChat$ = this.toggleChatSubject.asObservable();

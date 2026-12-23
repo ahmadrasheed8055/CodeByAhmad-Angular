@@ -1,3 +1,4 @@
+import { API_ORIGIN } from '../../Shared/api-origin';
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
@@ -13,7 +14,7 @@ export class AdminAuthService {
   private adminTokenSubject = new BehaviorSubject<string | null>(this.getToken());
   adminToken$ = this.adminTokenSubject.asObservable();
 
-  private apiUrl = 'http://localhost:5177/api/admin/auth';
+  private apiUrl = `${API_ORIGIN}/api/admin/auth`;
 
   googleLogin(idToken: string) {
     return this.http.post<any>(`${this.apiUrl}/google-login`, { idToken }).pipe(

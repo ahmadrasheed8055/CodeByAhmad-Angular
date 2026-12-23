@@ -1,3 +1,4 @@
+import { API_ORIGIN } from './api-origin';
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -8,7 +9,7 @@ import { PostComment, AddCommentRequest } from '../Model/comment.interface';
   providedIn: 'root'
 })
 export class CommentService {
-  private apiUrl = 'http://localhost:5177/api/comments';
+  private apiUrl = `${API_ORIGIN}/api/comments`;
 
   constructor(private http: HttpClient) {}
 

@@ -1,3 +1,4 @@
+import { API_ORIGIN } from './api-origin';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, tap, BehaviorSubject } from 'rxjs';
@@ -7,7 +8,7 @@ import { AuthService } from './auth.service';
   providedIn: 'root'
 })
 export class ReportService {
-  private apiUrl = 'http://localhost:5177/api/reports';
+  private apiUrl = `${API_ORIGIN}/api/reports`;
   private http = inject(HttpClient);
   private authService = inject(AuthService);
 
